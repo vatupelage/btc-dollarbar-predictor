@@ -1,0 +1,14 @@
+# data artifacts (regenerable, large)
+/data/raw/
+/data/bars/
+/data/features/
+/data/klines/
+# reports figures kept, but large binaries ignored by default; markdown tracked
+# environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# os
+.DS_Store
