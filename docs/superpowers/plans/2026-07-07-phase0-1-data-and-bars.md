@@ -12,8 +12,8 @@
 
 - **Streaming only:** never materialize a full month of trades or the full bar set in memory. Chunked reads; per-month bar buffers only. (RAM ≈ 6 GB usable.)
 - **Immutable bars:** each `data/bars/BTCUSDT-YYYY-MM.parquet` is written exactly once; never appended or mutated.
-- **Delete-after-extract:** raw zip deleted only after its month's bars are durably written; checksum + manifest row retained.
-- **Pre-registered params, never tuned on results:** `theta = 1_000_000`; training-row budget `B = 2_500_000`; decimation = anchor subsampling (later sub-project). Live in `config/params.yaml`.
+- **Validated-delete:** a month's raw zip is deleted only after that month's bars **pass validation** — monotonic `close_time` **and** an OHLC/volume cross-check against the same month's 1m klines within tolerance. Checksum + manifest row retained. Disk (874 GB) holds the full compressed set, so deletion is a safety-gated cleanup, not a memory necessity; a builder bug never forces a full re-download of validated months.
+- **Pre-registered params, never tuned on results:** `theta = 1_000_000`; training-row budget `B = 2_500_000`. Decimation = anchor subsampling, expressed as a **formula** `s = ceil(total_bars / B)` evaluated once at bar-build completion and recorded automatically (never hand-set). **Invariant:** evaluation metrics are always computed on the non-overlapping every-h-th-bar subsample regardless of `s`, so the decimation choice provably cannot touch how results are measured. Live in `config/params.yaml`.
 - **Determinism:** fixed dtypes; identical input → byte-identical bars. Fixed seeds where randomness appears (none in this sub-project's core).
 - **Zero look-ahead:** every bar field uses only trades with `transact_time ≤ bar close`. (Trivially true here; asserted by ordering.)
 - **aggTrades CSV schema (UM futures):** columns `agg_trade_id, price, quantity, first_trade_id, last_trade_id, transact_time, is_buyer_maker`; `transact_time` in ms; `is_buyer_maker` ∈ {true,false}. Taker-buy ⇔ `is_buyer_maker == False`. Header row may be present (recent) or absent (older) — detect it.
@@ -73,8 +73,16 @@ theta: 1000000                  # replication track: $1,000,000 quote volume per
 calibrated_track:               # ablation only (later sub-project); rule registered now
   f: null                       # fraction of trailing-30d median daily quote vol
 
-# Training (consumed by later sub-projects; recorded now for pre-registration)
-training_row_budget: 2500000    # B: max anchor rows fed to tree training; memory constant
+# Training decimation (consumed by later sub-projects; pre-registered as a FORMULA)
+training_row_budget: 2500000    # B: memory/compute constant, never tuned on results
+# Decimation is anchor subsampling (subsample label positions), never thinning the
+# bar series. The training stride is a FORMULA, not a hand-set number:
+#     s = ceil(total_bars / training_row_budget)
+# evaluated ONCE at bar-build completion; s and total_bars are recorded automatically
+# to data/bars/decimation.json (params.yaml itself stays immutable/pre-registered).
+# INVARIANT: evaluation metrics are ALWAYS computed on the non-overlapping
+# every-h-th-bar subsample, regardless of the training stride s — so the decimation
+# choice provably cannot influence how results are measured.
 
 # Paths
 raw_dir: data/raw
@@ -495,7 +503,8 @@ git commit -m "feat: chunk-wise aggTrades zip reader with header detection"
 **Interfaces:**
 - Produces:
   - `class MonthlyBarWriter(bars_dir, symbol)`: `add(bar: Bar)` buffers by `close_time` month, flushing a month's parquet exactly once when the month advances; `close()` flushes the final partial month; `flushed_months() -> set[str]`. Parquet path: `{bars_dir}/{symbol}-{YYYY-MM}.parquet`.
-  - `build_bars_from_files(zip_paths: list[Path], theta: float, bars_dir: str, symbol: str, state_path: str, delete_zips: bool = False) -> dict` — streams each zip (oldest-first) through `BarAccumulator` → `MonthlyBarWriter`, persists `state_path` (JSON: `{last_file, accumulator, last_flushed_month}`) after each file, deletes the zip if `delete_zips`. Resumes by skipping files ≤ `last_file` and restoring accumulator. Returns summary `{bars_written, files_processed}`.
+  - `build_bars_from_files(zip_paths: list[Path], theta: float, bars_dir: str, symbol: str, state_path: str, delete_zips: bool = False) -> dict` — streams each zip (oldest-first) through `BarAccumulator` → `MonthlyBarWriter`, persists `state_path` (JSON: `{last_file, accumulator, last_flushed_month}`) after each file, deletes the zip if `delete_zips`. Resumes by skipping files ≤ `last_file` and restoring accumulator. Returns summary `{bars_written, files_processed}`. **Note:** `delete_zips` remains `False` in the full run; deletion is gated on the klines cross-check (Task 6) instead — see the post-plan wiring.
+  - `record_decimation(bars_dir, training_row_budget: int, out_path=None) -> dict` — counts total bars across parquet files (via parquet metadata, no full load), computes `stride = ceil(total_bars / training_row_budget)`, writes `{total_bars, training_row_budget, stride}` to `data/bars/decimation.json`. This is the automatic evaluation of the pre-registered decimation formula.
 - Consumes: `BarAccumulator`, `Bar`, `iter_trades_from_zip` from Tasks 2–3.
 
 - [ ] **Step 1: Write failing tests**
@@ -687,11 +696,55 @@ Expected: PASS (3 tests).
 Run: `.venv/bin/pytest tests/test_bar_accumulator.py tests/test_trade_reader.py tests/test_build_bars.py -v`
 Expected: all PASS.
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 6: Write the failing test for `record_decimation`**
+
+Append to `tests/test_build_bars.py`:
+```python
+import pandas as pd
+from src.bars import record_decimation
+
+
+def test_record_decimation_formula(tmp_path):
+    bars_dir = tmp_path / "bars"; bars_dir.mkdir()
+    pd.DataFrame({"close": range(600)}).to_parquet(bars_dir / "BTCUSDT-2023-07.parquet")
+    pd.DataFrame({"close": range(400)}).to_parquet(bars_dir / "BTCUSDT-2023-08.parquet")
+    rec = record_decimation(str(bars_dir), training_row_budget=300)
+    assert rec["total_bars"] == 1000
+    assert rec["stride"] == 4          # ceil(1000 / 300)
+    assert (bars_dir / "decimation.json").exists()
+```
+
+- [ ] **Step 7: Run, expect failure, then implement**
+
+Run: `.venv/bin/pytest tests/test_build_bars.py::test_record_decimation_formula -v`
+Expected: FAIL — `cannot import name 'record_decimation'`.
+Add to `src/bars.py` (add `import math`, `import pyarrow.parquet as pq` at top):
+```python
+def record_decimation(bars_dir, training_row_budget: int, out_path=None) -> dict:
+    bars_dir = Path(bars_dir)
+    total = 0
+    for fp in sorted(bars_dir.glob("*-*.parquet")):
+        if fp.name == "decimation.json":
+            continue
+        total += pq.ParquetFile(fp).metadata.num_rows
+    stride = max(1, math.ceil(total / training_row_budget)) if total else 1
+    rec = {"total_bars": int(total), "training_row_budget": int(training_row_budget),
+           "stride": int(stride)}
+    out_path = Path(out_path) if out_path else bars_dir / "decimation.json"
+    out_path.write_text(json.dumps(rec, indent=2))
+    return rec
+```
+
+- [ ] **Step 8: Run tests, expect pass**
+
+Run: `.venv/bin/pytest tests/test_build_bars.py -v`
+Expected: all PASS (4 tests).
+
+- [ ] **Step 9: Commit**
 
 ```bash
 git add src/bars.py tests/test_build_bars.py
-git commit -m "feat: streaming bar driver, monthly immutable parquet writer, resume state"
+git commit -m "feat: streaming bar driver, monthly immutable parquet writer, resume state, decimation formula"
 ```
 
 ---
@@ -709,6 +762,8 @@ git commit -m "feat: streaming bar driver, monthly immutable parquet writer, res
   - `append_manifest(manifest_path, record: dict) -> None` (JSON-lines; idempotent by `filename`).
   - `download_file(url, dest, session=None, retries=5) -> Path` (streamed to disk, exponential backoff).
   - `download_month(symbol, year, month, raw_dir, manifest_path) -> dict | None` — downloads `.zip` + `.CHECKSUM`, verifies, appends manifest, returns record `{filename, url, bytes, sha256, verified, downloaded_at}`; skips if already present + verified.
+  - `klines_monthly_url(symbol, interval, year, month) -> str` (UM klines path).
+  - `download_klines_month(symbol, interval, year, month, klines_dir, manifest_path) -> dict | None` — same verified-download flow for 1m klines (cross-check/plots only, never model input); records manifest row with `kind="klines"`.
 
 - [ ] **Step 1: Write failing tests (pure functions + local fixtures; no network)**
 
@@ -718,7 +773,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from src.download import (monthly_url, daily_url, sha256_of,
+from src.download import (monthly_url, daily_url, klines_monthly_url, sha256_of,
                           verify_checksum, append_manifest)
 
 
@@ -726,6 +781,12 @@ def test_monthly_url():
     u = monthly_url("BTCUSDT", 2019, 9)
     assert u == ("https://data.binance.vision/data/futures/um/monthly/"
                  "aggTrades/BTCUSDT/BTCUSDT-aggTrades-2019-09.zip")
+
+
+def test_klines_monthly_url():
+    u = klines_monthly_url("BTCUSDT", "1m", 2026, 1)
+    assert u == ("https://data.binance.vision/data/futures/um/monthly/"
+                 "klines/BTCUSDT/1m/BTCUSDT-1m-2026-01.zip")
 
 
 def test_daily_url():
@@ -785,6 +846,11 @@ def monthly_url(symbol: str, year: int, month: int) -> str:
 def daily_url(symbol: str, date: str) -> str:
     fn = f"{symbol}-aggTrades-{date}.zip"
     return f"{_BASE}/daily/aggTrades/{symbol}/{fn}"
+
+
+def klines_monthly_url(symbol: str, interval: str, year: int, month: int) -> str:
+    fn = f"{symbol}-{interval}-{year:04d}-{month:02d}.zip"
+    return f"{_BASE}/monthly/klines/{symbol}/{interval}/{fn}"
 
 
 def sha256_of(path) -> str:
@@ -852,12 +918,33 @@ def download_month(symbol: str, year: int, month: int, raw_dir, manifest_path) -
     if not ok:
         raise ValueError(f"checksum mismatch for {fn}")
     return record
+
+
+def download_klines_month(symbol: str, interval: str, year: int, month: int,
+                          klines_dir, manifest_path) -> dict | None:
+    klines_dir = Path(klines_dir); klines_dir.mkdir(parents=True, exist_ok=True)
+    url = klines_monthly_url(symbol, interval, year, month)
+    fn = url.rsplit("/", 1)[1]
+    zip_path = klines_dir / fn
+    chk_path = klines_dir / (fn + ".CHECKSUM")
+    if zip_path.exists() and chk_path.exists() and verify_checksum(zip_path, chk_path):
+        return None
+    download_file(url, zip_path)
+    download_file(url + ".CHECKSUM", chk_path)
+    ok = verify_checksum(zip_path, chk_path)
+    record = {"filename": fn, "url": url, "bytes": zip_path.stat().st_size,
+              "sha256": sha256_of(zip_path), "verified": ok, "kind": "klines",
+              "downloaded_at": datetime.now(timezone.utc).isoformat()}
+    append_manifest(manifest_path, record)
+    if not ok:
+        raise ValueError(f"checksum mismatch for {fn}")
+    return record
 ```
 
 - [ ] **Step 4: Run tests, expect pass**
 
 Run: `.venv/bin/pytest tests/test_download.py -v`
-Expected: PASS (4 tests).
+Expected: PASS (5 tests).
 
 - [ ] **Step 5: Commit**
 
@@ -879,6 +966,8 @@ git commit -m "feat: checksum-verified streaming download with manifest"
   - `check_monotonic(times: np.ndarray) -> list[int]` — indices where `times[i] < times[i-1]` (timestamp regressions).
   - `gap_report(times_ms: np.ndarray, threshold_min: float = 5.0) -> list[dict]` — gaps `> threshold`, each `{start_ms, end_ms, gap_min}`.
   - `write_data_quality_report(bars_dir, manifest_path, reports_dir, threshold_min=5.0) -> Path` — streams monthly bar parquets, aggregates checks + manifest checksum summary, writes `reports/data_quality.md`.
+  - `read_klines_month(klines_dir, symbol, interval, year, month) -> pandas.DataFrame` — reads the monthly 1m-klines zip, returns columns `[open_time, open, high, low, close, volume, close_time, quote_volume]` (header detected).
+  - `crosscheck_month_vs_klines(bars_df, klines_df, rtol=1e-3) -> dict` — the **deletion gate**: returns `{"passed": bool, "checks": {...}}` verifying (a) bars' `close_time` monotonic, (b) `max(bars.high) ≈ max(klines.high)`, (c) `min(bars.low) ≈ min(klines.low)`, (d) `sum(bars.base_volume) ≈ sum(klines.volume)`, (e) `sum(bars.quote_volume) ≈ sum(klines.quote_volume)`, all within `rtol`. A month's zip is deleted in the full run only if this returns `passed=True`.
 
 - [ ] **Step 1: Write failing tests**
 
@@ -992,11 +1081,95 @@ def write_data_quality_report(bars_dir, manifest_path, reports_dir,
 Run: `.venv/bin/pytest tests/test_validate_quality.py -v`
 Expected: PASS (3 tests).
 
-- [ ] **Step 5: Commit**
+- [ ] **Step 5: Write the failing test for the klines cross-check gate**
+
+Append to `tests/test_validate_quality.py`:
+```python
+import pandas as pd
+from src.validate import crosscheck_month_vs_klines
+
+
+def _bars():
+    return pd.DataFrame({
+        "high": [110.0, 120.0], "low": [90.0, 95.0],
+        "close_time": [1, 2],
+        "base_volume": [3.0, 4.0], "quote_volume": [300.0, 480.0],
+    })
+
+
+def _klines_matching():
+    return pd.DataFrame({
+        "high": [115.0, 120.0], "low": [90.0, 100.0],
+        "volume": [3.0, 4.0], "quote_volume": [300.0, 480.0],
+    })
+
+
+def test_crosscheck_passes_when_aggregates_match():
+    res = crosscheck_month_vs_klines(_bars(), _klines_matching())
+    assert res["passed"] is True
+
+
+def test_crosscheck_fails_on_volume_mismatch():
+    k = _klines_matching(); k.loc[0, "volume"] = 999.0
+    res = crosscheck_month_vs_klines(_bars(), k)
+    assert res["passed"] is False
+    assert res["checks"]["base_volume"] is False
+```
+
+- [ ] **Step 6: Run, expect failure, then implement**
+
+Run: `.venv/bin/pytest tests/test_validate_quality.py -k crosscheck -v`
+Expected: FAIL — `cannot import name 'crosscheck_month_vs_klines'`.
+Add to `src/validate.py` (reuse the header-detection helpers from `src.bars`):
+```python
+_KLINE_COLS = ["open_time", "open", "high", "low", "close", "volume",
+               "close_time", "quote_volume", "count", "taker_buy_volume",
+               "taker_buy_quote_volume", "ignore"]
+
+
+def read_klines_month(klines_dir, symbol, interval, year, month) -> pd.DataFrame:
+    import zipfile
+    from src.bars import _has_header
+    zp = Path(klines_dir) / f"{symbol}-{interval}-{year:04d}-{month:02d}.zip"
+    with zipfile.ZipFile(zp) as z:
+        inner = z.namelist()[0]
+        with z.open(inner) as raw:
+            first = raw.readline().decode("utf-8", "replace")
+        header = _has_header(first)
+        with z.open(inner) as raw:
+            df = pd.read_csv(raw, header=0 if header else None,
+                             names=None if header else _KLINE_COLS)
+    return df[["open_time", "open", "high", "low", "close", "volume",
+               "close_time", "quote_volume"]]
+
+
+def _approx(a: float, b: float, rtol: float) -> bool:
+    return abs(a - b) <= rtol * max(abs(a), abs(b), 1e-12)
+
+
+def crosscheck_month_vs_klines(bars_df, klines_df, rtol: float = 1e-3) -> dict:
+    checks = {
+        "monotonic_close_time": bool(bars_df["close_time"].is_monotonic_increasing),
+        "high": _approx(float(bars_df["high"].max()), float(klines_df["high"].max()), rtol),
+        "low": _approx(float(bars_df["low"].min()), float(klines_df["low"].min()), rtol),
+        "base_volume": _approx(float(bars_df["base_volume"].sum()),
+                               float(klines_df["volume"].sum()), rtol),
+        "quote_volume": _approx(float(bars_df["quote_volume"].sum()),
+                                float(klines_df["quote_volume"].sum()), rtol),
+    }
+    return {"passed": all(checks.values()), "checks": checks}
+```
+
+- [ ] **Step 7: Run tests, expect pass**
+
+Run: `.venv/bin/pytest tests/test_validate_quality.py -v`
+Expected: PASS (5 tests).
+
+- [ ] **Step 8: Commit**
 
 ```bash
 git add src/validate.py tests/test_validate_quality.py
-git commit -m "feat: data-quality checks and data_quality.md report"
+git commit -m "feat: data-quality checks, data_quality.md, and klines cross-check deletion gate"
 ```
 
 ---
@@ -1125,8 +1298,8 @@ git commit -m "feat: gaussianity check and threshold_selection.md report"
 - Modify: `src/validate.py` (add `__main__` entry that runs both reports over `bars_dir`)
 
 **Interfaces:**
-- Consumes: `download.download_month`, `bars.build_bars_from_files`, `validate.write_data_quality_report`, `validate.write_threshold_selection_report`, `config.load_params`.
-- Produces: `scripts/checkpoint_first_month.py` runnable via `make checkpoint`; prints a measured-cost summary (zip bytes, bar count, elapsed download+build seconds, extrapolated full-history GB & hours) and generates both reports for Sep 2019.
+- Consumes: `download.download_month`, `download.download_klines_month`, `bars.build_bars_from_files`, `bars.record_decimation`, `validate.write_data_quality_report`, `validate.write_threshold_selection_report`, `validate.read_klines_month`, `validate.crosscheck_month_vs_klines`, `config.load_params`.
+- Produces: `scripts/checkpoint_first_month.py` runnable via `make checkpoint`; runs the full chain on **two months** — Sep 2019 (lowest-volume, futures just launched) and Jan 2026 (recent heavy month) — to **bracket** the volume extremes, exercises the klines cross-check gate on each, and prints a measured-cost summary with a *bracketed* full-history GB/hours estimate (a single early month underestimates recent months by 1–2 orders of magnitude, so bracketing is required for a trustworthy estimate).
 
 - [ ] **Step 1: Add `python -m src.validate` entrypoint**
 
@@ -1149,52 +1322,80 @@ if __name__ == "__main__":
 
 Create `scripts/checkpoint_first_month.py`:
 ```python
-"""Run download -> bars -> reports for the earliest month only, and MEASURE cost.
+"""Run download -> bars -> klines cross-check -> reports for TWO bracketing months.
 
-Surfaces real numbers so we confirm full-history feasibility before committing.
+Sep 2019 is the lowest-volume month (UM futures just launched); Jan 2026 is a
+recent heavy month ~1-2 orders of magnitude larger. Extrapolating from Sep 2019
+alone would badly underestimate the full-history cost, so we bracket the extremes
+and also exercise the klines cross-check deletion gate on each month.
 """
 import time
 from pathlib import Path
 
+import pandas as pd
+
 from src.config import load_params
-from src.download import download_month
-from src.bars import build_bars_from_files
-from src.validate import write_data_quality_report, write_threshold_selection_report
+from src.download import download_month, download_klines_month
+from src.bars import build_bars_from_files, record_decimation
+from src.validate import (write_data_quality_report, write_threshold_selection_report,
+                          read_klines_month, crosscheck_month_vs_klines)
+
+CHECKPOINT_MONTHS = [(2019, 9), (2026, 1)]  # bracket the volume extremes
+
+
+def _run_month(p, year, month, raw_dir, manifest) -> dict:
+    t0 = time.time()
+    download_month(p["symbol"], year, month, raw_dir, manifest)
+    download_klines_month(p["symbol"], "1m", year, month, p["klines_dir"], manifest)
+    t_dl = time.time() - t0
+    zip_path = raw_dir / f"{p['symbol']}-aggTrades-{year:04d}-{month:02d}.zip"
+    zip_bytes = zip_path.stat().st_size
+
+    t1 = time.time()
+    out = build_bars_from_files(
+        [zip_path], p["theta"], p["bars_dir"], p["symbol"],
+        str(raw_dir / f"bars_state_{year}{month:02d}.json"), delete_zips=False)
+    t_bars = time.time() - t1
+
+    month_str = f"{year:04d}-{month:02d}"
+    bars_df = pd.read_parquet(Path(p["bars_dir"]) / f"{p['symbol']}-{month_str}.parquet")
+    klines_df = read_klines_month(p["klines_dir"], p["symbol"], "1m", year, month)
+    check = crosscheck_month_vs_klines(bars_df, klines_df)
+    return {"zip_bytes": zip_bytes, "bars": out["bars_written"],
+            "t_dl": t_dl, "t_bars": t_bars, "crosscheck": check}
 
 
 def main() -> None:
     p = load_params()
     raw_dir = Path(p["raw_dir"]); raw_dir.mkdir(parents=True, exist_ok=True)
     manifest = raw_dir / "manifest.jsonl"
-    year, month = (int(x) for x in p["history_start"].split("-"))
 
-    t0 = time.time()
-    rec = download_month(p["symbol"], year, month, raw_dir, manifest)
-    t_dl = time.time() - t0
-    fn = f"{p['symbol']}-aggTrades-{year:04d}-{month:02d}.zip"
-    zip_path = raw_dir / fn
-    zip_bytes = zip_path.stat().st_size
-
-    t1 = time.time()
-    out = build_bars_from_files([zip_path], p["theta"], p["bars_dir"], p["symbol"],
-                                str(raw_dir / "bars_state.json"), delete_zips=False)
-    t_bars = time.time() - t1
+    results = {(y, m): _run_month(p, y, m, raw_dir, manifest) for (y, m) in CHECKPOINT_MONTHS}
 
     write_data_quality_report(p["bars_dir"], manifest, p["reports_dir"])
     write_threshold_selection_report(p["bars_dir"], p["reports_dir"])
+    record_decimation(p["bars_dir"], p["training_row_budget"])
 
-    # crude full-history extrapolation: ~82 months, later months far larger.
-    months_total = 82
-    print("=== SINGLE-MONTH CHECKPOINT (Sep 2019) ===")
-    print(f"zip bytes           : {zip_bytes:,} ({zip_bytes/1e6:.1f} MB)")
-    print(f"bars written        : {out['bars_written']:,}")
-    print(f"download seconds    : {t_dl:.1f}")
-    print(f"bar-build seconds   : {t_bars:.1f}")
-    print(f"--- naive x{months_total} extrapolation (early month = lower bound) ---")
-    print(f"~total download     : {zip_bytes*months_total/1e9:.1f} GB (LOWER BOUND)")
-    print(f"~total build time   : {t_bars*months_total/3600:.2f} h (LOWER BOUND)")
-    print("NOTE: recent months are ~10-50x larger; treat as floor, not estimate.")
-    print("Reports written to reports/. Review before full-history run.")
+    print("=== TWO-MONTH CHECKPOINT (brackets volume extremes) ===")
+    for (y, m), r in results.items():
+        ok = "PASS" if r["crosscheck"]["passed"] else "FAIL"
+        print(f"\n-- {y}-{m:02d} --")
+        print(f"  zip bytes         : {r['zip_bytes']:,} ({r['zip_bytes']/1e6:.1f} MB)")
+        print(f"  bars written      : {r['bars']:,}")
+        print(f"  download seconds  : {r['t_dl']:.1f}")
+        print(f"  bar-build seconds : {r['t_bars']:.1f}")
+        print(f"  klines crosscheck : {ok}  {r['crosscheck']['checks']}")
+
+    light, heavy = results[(2019, 9)], results[(2026, 1)]
+    months_total = 82  # Sep 2019 -> ~mid 2026
+    print("\n=== FULL-HISTORY ESTIMATE (bracketed) ===")
+    print(f"download GB : {light['zip_bytes']*months_total/1e9:.0f} (all like Sep-2019, FLOOR)"
+          f" .. {heavy['zip_bytes']*months_total/1e9:.0f} (all like Jan-2026, CEILING)")
+    print(f"build hours : {light['t_bars']*months_total/3600:.1f}"
+          f" .. {heavy['t_bars']*months_total/3600:.1f}")
+    print("Realistic total sits between; recent years dominate volume -> nearer the ceiling.")
+    print("\nReports in reports/. Full download starts only on sign-off; each month's zip")
+    print("is deleted only after its klines cross-check passes.")
 
 
 if __name__ == "__main__":
@@ -1209,7 +1410,7 @@ Expected: all tests PASS (config, accumulator, reader, build, download, quality,
 - [ ] **Step 4: Run the checkpoint (network) and eyeball reports**
 
 Run: `make checkpoint`
-Expected: downloads Sep-2019 zip, builds bars, prints the measured-cost summary, writes `reports/data_quality.md` and `reports/threshold_selection.md`. (This is the artifact we surface to the user for the full-history go/no-go.)
+Expected: downloads Sep-2019 and Jan-2026 aggTrades + 1m klines, builds bars, runs the klines cross-check on each (both should PASS), writes `reports/data_quality.md`, `reports/threshold_selection.md`, and `data/bars/decimation.json`, and prints the bracketed cost summary. (This is the artifact we surface to the user for the full-history go/no-go.)
 
 - [ ] **Step 5: Commit**
 
@@ -1222,7 +1423,9 @@ git commit -m "feat: single-month checkpoint runner + validate CLI entrypoint"
 
 ## Post-plan: what gets surfaced to the user
 
-After Task 8 runs, present: (1) `reports/data_quality.md`, (2) `reports/threshold_selection.md`, (3) the measured-cost summary with the full-history GB/hours floor. **Do not launch the full-history download until the user signs off.** On sign-off, the full run is `download_month` looped over `history_start`→current (+ daily for the current partial month) feeding `build_bars_from_files(..., delete_zips=True)`.
+After Task 8 runs, present: (1) `reports/data_quality.md`, (2) `reports/threshold_selection.md`, (3) the bracketed measured-cost summary (Sep 2019 floor ↔ Jan 2026 ceiling) with full-history GB/hours, (4) both months' klines cross-check results, (5) `data/bars/decimation.json` (recorded stride `s`). **Do not launch the full-history download until the user signs off.**
+
+On sign-off, the full run is orchestrated month-by-month (`history_start`→current, + daily for the current partial month): for each month → `download_month` + `download_klines_month` → `build_bars_from_files(..., delete_zips=False)` → `crosscheck_month_vs_klines`; **the raw aggTrades zip is deleted only if the cross-check returns `passed=True`** (checksum + manifest retained). Months that fail the cross-check keep their zip and are flagged for investigation rather than deleted. After the full run, `record_decimation` writes the final `s`. (A thin `scripts/run_full_history.py` wiring this loop is written at full-run time, not in this checkpoint sub-project.)
 
 ## Self-Review
 
@@ -1232,11 +1435,13 @@ After Task 8 runs, present: (1) `reports/data_quality.md`, (2) `reports/threshol
 - `bars.py` streaming builder, 11 fields, resume, delete-after-extract, immutable monthly parquet → Tasks 2–4. ✓
 - Data-quality checks (monotonic ids/timestamps, >5min gaps, checksum summary) + `data_quality.md` → Task 6. ✓ (aggTrade-ID monotonicity note: bars store `close_time`; the raw-ID monotonicity assertion is applied at read time in Task 3's ordering guarantee + Task 6 timestamp check — raw agg_trade_id is not persisted to bars, consistent with spec fields.)
 - Gaussianity vs equal-count time bars + `threshold_selection.md` → Task 7. ✓
-- 1m klines pull (cross-check only) → declared in params (`klines_dir`); fetch helper deferred to full-run wiring (not needed for the checkpoint/reports). NOTE: add klines download in the full-run step; flagged so it is not lost.
-- Single-month de-risk checkpoint → Task 8. ✓
-- Pre-registered `theta`, `B`, anchor-subsampling decimation → Task 1 params.yaml. ✓
+- 1m klines pull (cross-check only) → `download_klines_month` (Task 5) + `read_klines_month` (Task 6). Used for the deletion-gate cross-check; explicitly never a model input. ✓
+- **Validated-delete gate** (monotonic times + OHLC/volume cross-check vs klines before zip deletion) → `crosscheck_month_vs_klines` (Task 6), wired in post-plan full-run. ✓
+- **Two-month bracketing checkpoint** (Sep 2019 + Jan 2026) → Task 8. ✓
+- **Decimation as auto-evaluated formula** `s = ceil(total_bars/B)` recorded to `decimation.json` + eval-independence invariant → params.yaml (Task 1) + `record_decimation` (Task 4). ✓
+- Pre-registered `theta`, `B` → Task 1 params.yaml. ✓
 - Calibrated-track field present, ablation deferred → params `calibrated_track.f`. ✓
 
-**Placeholder scan:** no TBD/TODO in code steps; every code step shows full code. The one deferred item (klines fetch helper) is explicitly flagged for the full-run step, not left as an in-code placeholder.
+**Placeholder scan:** no TBD/TODO in code steps; every code step shows full code. The only deferred artifact is `scripts/run_full_history.py`, which is intentionally written at full-run time (post sign-off), not part of this checkpoint sub-project — flagged in the post-plan section, not left as an in-code placeholder.
 
-**Type consistency:** `Bar` field names identical across Tasks 2/4/6/7; `build_bars_from_files` signature matches its call in Task 8; `write_*_report` signatures match `main()` and checkpoint usage; `verify_checksum(file_path, checksum_path)` used consistently.
+**Type consistency:** `Bar` field names identical across Tasks 2/4/6/7; `build_bars_from_files` / `record_decimation` signatures match their calls in Task 8; `crosscheck_month_vs_klines` returns `{"passed", "checks"}` consumed consistently in Task 6 tests and the checkpoint; `read_klines_month` column set matches the cross-check's field references (`high, low, volume, quote_volume`); `verify_checksum(file_path, checksum_path)` used consistently.

@@ -34,8 +34,8 @@ These are written down now and are **not** adjusted after seeing results (resear
 1. **Data scope:** full history, Sep 2019 (futures launch) → current partial month.
 2. **Bar threshold (replication track):** `theta = 1_000_000` USD quote volume, exactly per thesis. This is the headline like-for-like track.
 3. **Bar threshold (calibrated track):** volume-adaptive `theta_t = f × trailing-30-day-median daily quote volume`, `f` chosen a priori so the recent period matches the replication bar rate. **Ablation only**, built later; the *rule* is registered now, the field for `f` is present in params.yaml.
-4. **Training decimation:** decimation is performed by **subsampling anchor points (label positions), never by thinning the underlying bar series.** Features and sequence windows are always built from true consecutive full-resolution bars. Pre-registered knob = **training-row budget `B = 2_500_000`** for tree models (LSTM anchor budget set in its own sub-project). Within each fold the training block is uniformly strided to meet `B`. `B` is a memory/compute constant, never tuned on accuracy.
-5. **Raw-data retention:** raw zips are deleted after successful bar extraction; per-file checksum and a manifest row are retained. Bars are immutable once written.
+4. **Training decimation:** decimation is performed by **subsampling anchor points (label positions), never by thinning the underlying bar series.** Features and sequence windows are always built from true consecutive full-resolution bars. Pre-registered knob = **training-row budget `B = 2_500_000`** for tree models (LSTM anchor budget set in its own sub-project). The stride is expressed as a **formula, not a hand-set number:** `s = ceil(total_bars / B)`, evaluated once at bar-build completion and recorded automatically to `data/bars/decimation.json` (`params.yaml` stays immutable). `B` is a memory/compute constant, never tuned on accuracy. **Invariant:** evaluation metrics are always computed on the non-overlapping every-h-th-bar subsample regardless of `s`, so the decimation choice provably cannot influence how results are measured.
+5. **Raw-data retention (validated-delete):** a month's raw zip is deleted **only after that month's bars pass validation** — monotonic `close_time` **and** an OHLC/volume cross-check against the same month's 1m klines within tolerance. Per-file checksum and a manifest row are always retained; bars are immutable once written. Disk (874 GB) holds the full compressed set, so deletion is a safety-gated cleanup — a builder bug never forces re-downloading validated months.
 
 `params.yaml` is created in this sub-project with these fields populated. `gates.yaml` and `costs.yaml` are authored in later sub-projects, before modeling, per the master execution order.
 
@@ -73,13 +73,14 @@ Later sub-projects add `features.py`, `labels.py`, `splits.py`, `baseline_markov
 - **Input:** one zip path at a time, read **chunk-wise** (pandas `read_csv(chunksize=...)` over the zip's CSV, or streaming zip reader). Never load a whole month.
 - **Algorithm:** accumulate `quote = price × qty` in trade-time order; close a bar when cumulative quote ≥ `theta`. The overshooting trade closes the bar and belongs to it (no trade splitting). Carry partial-bar state across chunk and month boundaries.
 - **Per-bar fields (11):** `open, high, low, close, open_time, close_time, n_trades, quote_volume, base_volume, buy_quote_volume, sell_quote_volume`. Buy/sell split via `is_buyer_maker` (taker-buy = `is_buyer_maker == False`).
-- **Persistence:** append completed bars to `data/bars/` partitioned by month (parquet). Write a `bars_state.json` checkpoint (carry-over accumulator + last fully-processed file) so a crash resumes from the last completed month. Bars for a month are written atomically (temp → rename) before the source zip is deleted.
+- **Persistence:** each month's completed bars are written to `data/bars/{symbol}-YYYY-MM.parquet` **exactly once** (immutable; temp → atomic rename). A `bars_state.json` checkpoint (carry-over accumulator + last fully-processed file) lets a crash resume from the last completed month. The builder itself does **not** delete zips — deletion is a separate, cross-check-gated orchestration step (see `validate.py` + full-run wiring).
 - **Interface:** `build_bars(zip_paths, theta, state) -> None` streaming; `BarAccumulator` class holds carry-over state and is unit-testable in isolation.
 - **Ordering guarantee:** files processed strictly oldest-first; within a file, rows are already in aggTrade-ID / transact-time order (asserted, see validation).
 
 ### 3. `validate.py` — integrity + gaussianity
 - **Data-quality checks (streamed, per file/month):** monotonic aggTrade IDs (no regressions, no negative gaps beyond known resets), non-decreasing `transact_time`, gap report where inter-trade or inter-bar gap > 5 min (annotate known Binance maintenance windows), checksum pass/fail summary. Emits `reports/data_quality.md`.
 - **Gaussianity check:** compare dollar-bar `log_return` distribution vs. an equal-**count** time-bar baseline (same total count) — excess kurtosis, Jarque–Bera statistic, and a histogram/QQ PNG. Verifies the method's core claim (dollar bars closer to Gaussian). Emits `reports/threshold_selection.md`.
+- **Klines cross-check (deletion gate):** `crosscheck_month_vs_klines` reconciles each month's bars against the same month's 1m klines — `max(high)`, `min(low)`, `Σ base_volume` vs `Σ klines volume`, `Σ quote_volume` vs `Σ klines quote_volume`, plus monotonic `close_time` — all within tolerance. A month's raw zip is deleted only if this returns `passed=True`, turning deletion from a gamble into a safe operation.
 - Reports are markdown + PNG figures in `reports/`.
 
 ## Data flow
@@ -90,8 +91,10 @@ data.binance.vision ──download.py──> data/raw/*.zip (+.CHECKSUM verified
         │                              bars.py (chunk-wise stream)
         │                                   ▼
         │                         data/bars/YYYY-MM.parquet  (immutable)
-        │                                   │  (on success)
-        └──────────────── delete raw zip ◄──┘   keep checksum+manifest
+        │                                   │  (bars written)
+        │                          klines cross-check (validate.py)
+        │                                   │  passed=True
+        └──────────── delete raw zip ◄──────┘   keep checksum+manifest
                                             │
                                        validate.py
                                             ▼
@@ -102,8 +105,8 @@ data.binance.vision ──download.py──> data/raw/*.zip (+.CHECKSUM verified
 
 1. Scaffold repo, venv, pinned `requirements.txt`, `params.yaml`, `Makefile`.
 2. Build `download.py` + `bars.py` + `validate.py`.
-3. **Single-month checkpoint:** run the full pipeline on the **earliest month only** (Sep 2019). Report measured zip size, extracted bar count, per-bar field sanity, and download+build rate. **Extrapolate real full-history GB + wall-clock and surface to user before committing the whole 6+ years.**
-4. On user go-ahead, run full history (background, resumable), deleting zips as bars are written.
+3. **Two-month bracketing checkpoint:** run the full pipeline on **Sep 2019** (lowest-volume, futures just launched) **and Jan 2026** (recent heavy month, ~1–2 orders of magnitude larger). Report measured zip size, bar count, per-bar sanity, download+build rate, and the klines cross-check result for each. **Extrapolate a *bracketed* full-history GB + wall-clock (floor↔ceiling) and surface to user before committing the whole 6+ years** — a single early month would underestimate recent months by orders of magnitude.
+4. On user go-ahead, run full history month-by-month (background, resumable): download aggTrades + 1m klines, build bars, cross-check against klines, and delete the raw zip **only if the cross-check passes**.
 5. Generate both reports; hand off for sign-off.
 
 ## Testing
