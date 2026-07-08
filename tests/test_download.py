@@ -64,6 +64,27 @@ def test_append_manifest_upsert_preserves_order_new_appends_at_end(tmp_path):
     assert lines[0]["verified"] is False
 
 
+def test_append_manifest_rewrite_is_atomic_no_leftover_tmp(tmp_path):
+    mpath = tmp_path / "manifest.jsonl"
+    append_manifest(mpath, {"filename": "A", "verified": True, "sha256": "aaa"})
+    append_manifest(mpath, {"filename": "B", "verified": True, "sha256": "bbb"})
+    append_manifest(mpath, {"filename": "C", "verified": True, "sha256": "ccc"})
+    # upsert one of them
+    append_manifest(mpath, {"filename": "B", "verified": True, "sha256": "bbb2"})
+
+    lines = [json.loads(l) for l in mpath.read_text().splitlines() if l.strip()]
+    filenames = [r["filename"] for r in lines]
+    assert filenames == ["A", "B", "C"]
+    by_name = {r["filename"]: r for r in lines}
+    assert by_name["A"]["sha256"] == "aaa"
+    assert by_name["B"]["sha256"] == "bbb2"
+    assert by_name["C"]["sha256"] == "ccc"
+
+    tmp_leftovers = list(tmp_path.glob("manifest.jsonl*.tmp")) + \
+        list(tmp_path.glob("*.tmp"))
+    assert tmp_leftovers == []
+
+
 def test_download_klines_month_skip_path_records_manifest(tmp_path, monkeypatch):
     klines_dir = tmp_path / "klines"
     klines_dir.mkdir()

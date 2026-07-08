@@ -50,9 +50,11 @@ def append_manifest(manifest_path, record: dict) -> None:
                 records.append(existing_record)
     if not replaced:
         records.append(record)
-    with open(manifest_path, "w") as f:
+    tmp_path = manifest_path.with_suffix(manifest_path.suffix + ".tmp")
+    with open(tmp_path, "w") as f:
         for r in records:
             f.write(json.dumps(r) + "\n")
+    tmp_path.replace(manifest_path)
 
 
 def download_file(url: str, dest, session=None, retries: int = 5) -> Path:
