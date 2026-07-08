@@ -36,15 +36,23 @@ def verify_checksum(file_path, checksum_path) -> bool:
 
 def append_manifest(manifest_path, record: dict) -> None:
     manifest_path = Path(manifest_path)
-    existing = set()
+    records = []
+    replaced = False
     if manifest_path.exists():
         for line in manifest_path.read_text().splitlines():
-            if line.strip():
-                existing.add(json.loads(line)["filename"])
-    if record["filename"] in existing:
-        return
-    with open(manifest_path, "a") as f:
-        f.write(json.dumps(record) + "\n")
+            if not line.strip():
+                continue
+            existing_record = json.loads(line)
+            if existing_record["filename"] == record["filename"]:
+                records.append(record)
+                replaced = True
+            else:
+                records.append(existing_record)
+    if not replaced:
+        records.append(record)
+    with open(manifest_path, "w") as f:
+        for r in records:
+            f.write(json.dumps(r) + "\n")
 
 
 def download_file(url: str, dest, session=None, retries: int = 5) -> Path:
@@ -73,6 +81,10 @@ def _download_verified(url: str, klines_dir, manifest_path) -> dict | None:
     zip_path = klines_dir / fn
     chk_path = klines_dir / (fn + ".CHECKSUM")
     if zip_path.exists() and chk_path.exists() and verify_checksum(zip_path, chk_path):
+        record = {"filename": fn, "url": url, "bytes": zip_path.stat().st_size,
+                  "sha256": sha256_of(zip_path), "verified": True, "kind": "klines",
+                  "downloaded_at": datetime.now(timezone.utc).isoformat()}
+        append_manifest(manifest_path, record)
         return None
     download_file(url, zip_path)
     download_file(url + ".CHECKSUM", chk_path)
