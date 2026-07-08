@@ -4,6 +4,8 @@
 /data/features/
 /data/klines/
 # reports figures kept, but large binaries ignored by default; markdown tracked
+# subagent-driven-development scratch (ledger, briefs, review packages)
+/.superpowers/
 # environment
 .venv/
 venv/
