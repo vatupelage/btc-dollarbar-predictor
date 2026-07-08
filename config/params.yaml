@@ -1,0 +1,31 @@
+# Pre-registered parameters. Written before any run; NOT tuned on results.
+symbol: BTCUSDT
+history_start: "2019-09"        # UM futures klines start month
+primary_substrate: klines_15m
+interval: "15m"
+
+# Horizon search (F2: selected on TRAIN fold only). Units = 15m bars.
+horizon_bars: [1, 2, 4, 8, 16]  # 15m, 30m, 1h, 2h, 4h ahead
+
+# Label thresholding rule (theta_label chosen train-only, per horizon)
+label_threshold:
+  mode: economic                # 'economic' (2x round-trip cost) | 'vol_scaled'
+  vol_scaled_k: 1.0             # if vol_scaled: theta = k * trailing sigma of h-step return
+  vol_window: 500              # bars for trailing sigma
+
+# Paths
+raw_dir: data/raw               # aggTrades (Track B only)
+klines_dir: data/klines         # 15m klines zips (retained)
+bars_dir: data/bars             # consolidated BTCUSDT-15m.parquet
+reports_dir: reports
+
+# Reproducibility
+seed: 17
+
+# --- Track B (deferred dollar-bar ablation; built only if escalation gate passes) ---
+track_b:
+  enabled: false
+  theta: 1000000                # $1M dollar bars
+  training_row_budget: 2500000  # decimation budget B for the heavy aggTrades path
+  theta_label_replication: 0.005
+  escalation_gate: "best klines model passes G1 (>=3pp edge, non-overlap) AND G3 (calibration) on held-out"
