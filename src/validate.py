@@ -42,6 +42,33 @@ def return_autocorr(x: np.ndarray, lags: list[int]) -> dict:
             for k in lags}
 
 
+def top_extreme_returns(logret: np.ndarray, ret_open_time: np.ndarray,
+                        k: int = 10) -> list[dict]:
+    """The k largest-|logret| bars (extreme-move audit): fat tails should map
+    to known events, not to bad prints that survived validation."""
+    logret = np.asarray(logret, dtype="float64")
+    ret_open_time = np.asarray(ret_open_time)
+    idx = np.argsort(-np.abs(logret))[:k]
+    return [{"open_time": int(ret_open_time[i]),
+             "logret": float(logret[i]),
+             "pct": float(np.expm1(logret[i]) * 100.0)} for i in idx]
+
+
+def yearly_excess_kurtosis(logret: np.ndarray, ret_open_time: np.ndarray) -> dict:
+    """Per-calendar-year excess kurtosis + worst |move|. Pooled kurtosis is
+    hypersensitive to a few extremes; this shows which years drive it."""
+    logret = np.asarray(logret, dtype="float64")
+    years = pd.to_datetime(np.asarray(ret_open_time), unit="ms", utc=True).year
+    out = {}
+    for y in sorted({int(v) for v in years}):
+        m = years == y
+        x = logret[m]
+        out[int(y)] = {"n": int(m.sum()),
+                       "excess_kurtosis": float(stats.kurtosis(x, fisher=True, bias=False)),
+                       "max_abs_pct": float(np.max(np.abs(np.expm1(x))) * 100.0)}
+    return out
+
+
 def _manifest_summary(manifest_path) -> tuple[int, int]:
     manifest = Path(manifest_path)
     verified = unverified = 0
@@ -96,20 +123,35 @@ _WANG_FEATURES = [
 ]
 
 
+def _utc(ms: int) -> str:
+    return pd.Timestamp(int(ms), unit="ms", tz="UTC").strftime("%Y-%m-%d %H:%M")
+
+
 def write_feature_readiness_report(bars_parquet, reports_dir) -> Path:
     reports_dir = Path(reports_dir); reports_dir.mkdir(parents=True, exist_ok=True)
-    df = pd.read_parquet(bars_parquet, columns=["close"])
+    df = pd.read_parquet(bars_parquet, columns=["open_time", "close"])
+    ot = df["open_time"].to_numpy()
     logret = np.diff(np.log(df["close"].to_numpy()))
+    ret_ot = ot[1:]                       # open_time of the bar each return lands on
     ek = excess_kurtosis(logret)
     jb, jp = jarque_bera(logret)
     lags = [1, 2, 3, 5, 10, 20]
+    vlags = [1, 2, 3, 5, 10, 20, 50, 100]
     acf = return_autocorr(logret, lags)
+    acf_abs = return_autocorr(np.abs(logret), vlags)      # volatility clustering
+    acf_sq = return_autocorr(logret ** 2, vlags)
+    extremes = top_extreme_returns(logret, ret_ot, k=10)
+    yk = yearly_excess_kurtosis(logret, ret_ot)
 
-    fig, ax = plt.subplots(1, 2, figsize=(11, 4))
+    fig, ax = plt.subplots(1, 3, figsize=(15, 4))
     ax[0].hist(logret, bins=200, density=True)
-    ax[0].set_title(f"15m log-return (excess kurtosis={ek:.2f})")
+    ax[0].set_title(f"15m log-return (excess kurtosis={ek:.1f})")
     ax[1].bar([str(k) for k in lags], [acf[k] for k in lags])
-    ax[1].axhline(0, color="k", lw=0.6); ax[1].set_title("log-return autocorrelation (F1 pre-diagnosis)")
+    ax[1].axhline(0, color="k", lw=0.6)
+    ax[1].set_title("raw-return ACF (F1: ~0 = no linear edge)")
+    ax[2].bar([str(k) for k in vlags], [acf_abs[k] for k in vlags], color="C1")
+    ax[2].axhline(0, color="k", lw=0.6)
+    ax[2].set_title("|return| ACF (volatility clustering)")
     png = reports_dir / "feature_readiness.png"
     fig.tight_layout(); fig.savefig(png, dpi=110); plt.close(fig)
 
@@ -121,10 +163,34 @@ def write_feature_readiness_report(bars_parquet, reports_dir) -> Path:
     lines += ["", "## 15m log-return distribution", "",
               f"- Excess kurtosis: **{ek:.3f}**",
               f"- Jarque–Bera: stat **{jb:,.0f}**, p **{jp:.3g}**", "",
+              "### Extreme-move audit (10 largest |15m return|)", "",
+              "Fat tails are honest only if the extremes are real events, not bad "
+              "prints. All should map to known crash/squeeze dates.", "",
+              "| # | time (UTC) | log-return | move |", "|---|---|---|---|"]
+    for r, e in enumerate(extremes, 1):
+        lines.append(f"| {r} | {_utc(e['open_time'])} | {e['logret']:.5f} | "
+                     f"{e['pct']:+.2f}% |")
+    lines += ["", "### Per-year excess kurtosis (which years drive the pooled number)",
+              "", "| year | n | excess kurtosis | max |move| |", "|---|---|---|---|"]
+    for y in sorted(yk):
+        s = yk[y]
+        lines.append(f"| {y} | {s['n']:,} | {s['excess_kurtosis']:.2f} | "
+                     f"{s['max_abs_pct']:.2f}% |")
+    lines += ["",
+              "> **Pre-registration (robust volatility):** because a handful of "
+              "extreme bars dominate the pooled kurtosis, volatility features and the "
+              "`vol_scaled` θ_label MUST use a robust σ estimator; the labels "
+              "themselves are NEVER clipped (the `economic` θ handles extremes by "
+              "design). Fixed in the features/labels spec.", "",
               "## Return autocorrelation (F1 pre-diagnosis)", "",
-              "| lag | acf |", "|---|---|"]
-    for k in lags:
-        lines.append(f"| {k} | {acf[k]:.4f} |")
+              "Raw-return ACF ≈ 0 rules out a *linear* edge (expected at 15m). The "
+              "diagnostic that matters is `|return|`/`return²` ACF: strong, slowly-"
+              "decaying positive values = volatility clustering, the learnable "
+              "structure the vol features and vol-scaled threshold exploit.", "",
+              "| lag | raw ret | \\|ret\\| | ret² |", "|---|---|---|---|"]
+    for k in vlags:
+        raw = f"{acf[k]:.4f}" if k in acf else "—"
+        lines.append(f"| {k} | {raw} | {acf_abs[k]:.4f} | {acf_sq[k]:.4f} |")
     lines += ["", "![diagnostics](feature_readiness.png)"]
     out = reports_dir / "feature_readiness.md"
     out.write_text("\n".join(lines))

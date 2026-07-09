@@ -22,6 +22,17 @@ reports_dir: reports
 # Reproducibility
 seed: 17
 
+# --- Pre-registered held-out boundary (IMMUTABLE) ---
+# The final held-out test block = all bars with open_time >= heldout_start_ms.
+# Derived ONCE as the 85%-by-chronological-bar-count cut on the built
+# 2020-01..2026-07 dataset (228,576 bars): index 194,289 -> 2025-07-16 20:15 UTC.
+# It is a pre-registered FACT, not a floating "last 15%". NEVER re-derive it.
+# Features/labels/model code MUST assert it reads nothing at open_time >= this.
+heldout:
+  start_ms: 1752696900000       # 2025-07-16T20:15:00Z (first held-out bar)
+  start_iso: "2025-07-16T20:15:00Z"
+  derived_fraction: 0.15        # documents how start_ms was computed (do not use in place of start_ms)
+
 # --- Track B (deferred dollar-bar ablation; built only if escalation gate passes) ---
 track_b:
   enabled: false
