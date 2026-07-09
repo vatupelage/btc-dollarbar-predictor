@@ -1,6 +1,6 @@
 # Pre-registered parameters. Written before any run; NOT tuned on results.
 symbol: BTCUSDT
-history_start: "2019-09"        # UM futures klines start month
+history_start: "2020-01"        # first available UM-futures monthly klines for BTCUSDT/15m (2019-09..12 monthly 404; only isolated 2019-12-31 daily exists)
 primary_substrate: klines_15m
 interval: "15m"
 

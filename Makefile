@@ -6,7 +6,7 @@ test:
 	$(PYTEST)
 
 data:
-	$(PY) scripts/build_klines_dataset.py
+	PYTHONPATH=. $(PY) scripts/build_klines_dataset.py
 
 klines: data
 
