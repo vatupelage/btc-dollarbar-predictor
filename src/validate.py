@@ -1,0 +1,145 @@
+"""Integrity (grid gaps), return diagnostics, and Phase 0-1 reports."""
+from __future__ import annotations
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+
+def find_grid_gaps(open_time_ms: np.ndarray, step_ms: int = 900_000) -> list[dict]:
+    out = []
+    if len(open_time_ms) < 2:
+        return out
+    d = np.diff(open_time_ms)
+    for i in np.where(d != step_ms)[0]:
+        if d[i] <= step_ms:
+            continue  # duplicate/backward handled elsewhere; only forward gaps here
+        out.append({"prev_open": int(open_time_ms[i]),
+                    "next_open": int(open_time_ms[i + 1]),
+                    "missing_bars": int(d[i] // step_ms) - 1})
+    return out
+
+
+def excess_kurtosis(x: np.ndarray) -> float:
+    return float(stats.kurtosis(x, fisher=True, bias=False))
+
+
+def jarque_bera(x: np.ndarray) -> tuple[float, float]:
+    res = stats.jarque_bera(x)
+    return float(res.statistic), float(res.pvalue)
+
+
+def return_autocorr(x: np.ndarray, lags: list[int]) -> dict:
+    x = np.asarray(x, dtype="float64")
+    x = x - x.mean()
+    denom = np.dot(x, x)
+    return {int(k): (float(np.dot(x[:-k], x[k:]) / denom) if denom > 0 else 0.0)
+            for k in lags}
+
+
+def _manifest_summary(manifest_path) -> tuple[int, int]:
+    manifest = Path(manifest_path)
+    verified = unverified = 0
+    if manifest.exists():
+        for line in manifest.read_text().splitlines():
+            if line.strip():
+                if json.loads(line).get("verified"):
+                    verified += 1
+                else:
+                    unverified += 1
+    return verified, unverified
+
+
+def write_data_quality_report(bars_parquet, manifest_path, reports_dir,
+                              step_ms: int = 900_000) -> Path:
+    reports_dir = Path(reports_dir); reports_dir.mkdir(parents=True, exist_ok=True)
+    ot = pd.read_parquet(bars_parquet, columns=["open_time"])["open_time"].to_numpy()
+    monotonic = bool(np.all(np.diff(ot) > 0))
+    dupes = int(len(ot) - len(np.unique(ot)))
+    gaps = find_grid_gaps(ot, step_ms)
+    total_missing = sum(g["missing_bars"] for g in gaps)
+    verified, unverified = _manifest_summary(manifest_path)
+
+    lines = [
+        "# Data Quality Report — BTCUSDT 15m klines", "",
+        f"- Bars: **{len(ot):,}**",
+        f"- Strictly monotonic open_time: **{monotonic}**",
+        f"- Duplicate open_time: **{dupes}**",
+        f"- Checksum-verified files: **{verified}**; unverified: **{unverified}**",
+        f"- Grid gaps (missing-candle runs): **{len(gaps)}**; total missing candles: "
+        f"**{total_missing}**", "",
+        "## Largest gaps (missing 15m candles)", "",
+        "| prev_open (ms) | next_open (ms) | missing_bars |",
+        "|---|---|---|",
+    ]
+    for g in sorted(gaps, key=lambda x: -x["missing_bars"])[:20]:
+        lines.append(f"| {g['prev_open']} | {g['next_open']} | {g['missing_bars']} |")
+    lines += ["", "> Gaps usually coincide with Binance maintenance/outage windows; "
+              "downstream feature and label windows MUST NOT silently span a gap."]
+    out = reports_dir / "data_quality.md"
+    out.write_text("\n".join(lines))
+    return out
+
+
+_WANG_FEATURES = [
+    ("duration", "NO — constant 900s for time bars; dropped"),
+    ("return (close-open)/open", "YES"),
+    ("volatility (high-low, and relative)", "YES"),
+    ("mean_price (normalized ratio to trailing mean)", "YES"),
+    ("log_return ln(close/open)", "YES"),
+    ("taker_buy_ratio = taker_buy_quote_volume/quote_volume", "YES (free from klines)"),
+]
+
+
+def write_feature_readiness_report(bars_parquet, reports_dir) -> Path:
+    reports_dir = Path(reports_dir); reports_dir.mkdir(parents=True, exist_ok=True)
+    df = pd.read_parquet(bars_parquet, columns=["close"])
+    logret = np.diff(np.log(df["close"].to_numpy()))
+    ek = excess_kurtosis(logret)
+    jb, jp = jarque_bera(logret)
+    lags = [1, 2, 3, 5, 10, 20]
+    acf = return_autocorr(logret, lags)
+
+    fig, ax = plt.subplots(1, 2, figsize=(11, 4))
+    ax[0].hist(logret, bins=200, density=True)
+    ax[0].set_title(f"15m log-return (excess kurtosis={ek:.2f})")
+    ax[1].bar([str(k) for k in lags], [acf[k] for k in lags])
+    ax[1].axhline(0, color="k", lw=0.6); ax[1].set_title("log-return autocorrelation (F1 pre-diagnosis)")
+    png = reports_dir / "feature_readiness.png"
+    fig.tight_layout(); fig.savefig(png, dpi=110); plt.close(fig)
+
+    lines = ["# Feature Readiness — 15m klines", "",
+             "## Wang feature set vs klines availability", "",
+             "| feature | from 15m klines? |", "|---|---|"]
+    for name, avail in _WANG_FEATURES:
+        lines.append(f"| {name} | {avail} |")
+    lines += ["", "## 15m log-return distribution", "",
+              f"- Excess kurtosis: **{ek:.3f}**",
+              f"- Jarque–Bera: stat **{jb:,.0f}**, p **{jp:.3g}**", "",
+              "## Return autocorrelation (F1 pre-diagnosis)", "",
+              "| lag | acf |", "|---|---|"]
+    for k in lags:
+        lines.append(f"| {k} | {acf[k]:.4f} |")
+    lines += ["", "![diagnostics](feature_readiness.png)"]
+    out = reports_dir / "feature_readiness.md"
+    out.write_text("\n".join(lines))
+    return out
+
+
+def main() -> None:
+    from src.config import load_params
+    p = load_params()
+    bars = Path(p["bars_dir"]) / f"{p['symbol']}-{p['interval']}.parquet"
+    manifest = Path(p["klines_dir"]) / "manifest.jsonl"
+    dq = write_data_quality_report(bars, manifest, p["reports_dir"])
+    fr = write_feature_readiness_report(bars, p["reports_dir"])
+    print(f"wrote {dq}\nwrote {fr}")
+
+
+if __name__ == "__main__":
+    main()
