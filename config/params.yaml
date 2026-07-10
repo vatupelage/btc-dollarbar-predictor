@@ -7,11 +7,37 @@ interval: "15m"
 # Horizon search (F2: selected on TRAIN fold only). Units = 15m bars.
 horizon_bars: [1, 2, 4, 8, 16]  # 15m, 30m, 1h, 2h, 4h ahead
 
-# Label thresholding rule (theta_label chosen train-only, per horizon)
-label_threshold:
-  mode: economic                # 'economic' (2x round-trip cost) | 'vol_scaled'
-  vol_scaled_k: 1.0             # if vol_scaled: theta = k * trailing sigma of h-step return
-  vol_window: 500              # bars for trailing sigma
+# --- Features & Labels pre-registration (frozen at pre-registration-v1) ---
+# See docs/superpowers/specs/2026-07-10-features-labels-design.md + docs/registration_log.md.
+# ALL windows/lags/spans are pre-registered facts; never tuned on results.
+
+# D1: the ONE volatility definition for the whole codebase (supersedes old vol_window:500).
+volatility:
+  sigma_ewma_span: 96           # EWMA of 15m log-returns, span=96 bars (24h), strictly prior-bar
+  vol_spans: [24, 96, 384]      # fast / mid(=sigma_robust) / slow, for vol-regime ratio features
+
+# D3/D4: fixed-horizon 3-class labels; economic theta primary, vol_scaled secondary (train-only).
+labels:
+  classes: 3                    # {-1, 0, +1}; the 0 dead-zone is TRAINED, not dropped
+  theta_mode: economic          # 'economic' (headline, from costs.yaml) | 'vol_scaled' (ablation)
+  dead_zone: "|r_h| <= theta(h) -> class 0"
+  vol_scaled_k_grid: [0.5, 1.0, 1.5, 2.0]   # vol_scaled only; k selected TRAIN-FOLD ONLY -> not persisted
+
+# D2: pre-registered feature panel (windows/lags frozen).
+features:
+  sma_window: 96                # mean_price_ratio = close / SMA(close, 96)
+  momentum_lags: [1, 4, 16, 48] # standardized cumulative log-return lookbacks
+  vol_z_window: 96              # z-score window for ln(quote_volume)
+  taker_imb_z_window: 96        # z-score window for taker-buy imbalance
+  session: UTC                  # tod_sin/cos + Asia/EU/US session flags
+
+# D6: anchored expanding purged+embargoed walk-forward over the pre-heldout region.
+splits:
+  method: anchored_expanding
+  k_folds: 6                    # DEVIATION from registered 8 (logged in registration_log.md)
+  val_block_bars: 27755         # literal; K+1=7-segment tiling, seed + 6 equal val blocks
+  purge_bars: 16                # = h_max
+  embargo_bars: 48              # ~12h, both sides
 
 # Paths
 raw_dir: data/raw               # aggTrades (Track B only)

@@ -1,0 +1,27 @@
+# Pre-registered cost model — Binance USDⓈ-M perpetual futures BTCUSDT.
+# Written BEFORE any modeling; the single source of truth for theta_economic and
+# the G5 net-expectancy gate. Frozen at pre-registration-v1. See
+# docs/superpowers/specs/2026-07-10-features-labels-design.md (D8) and
+# docs/registration_log.md.
+#
+# Assumption: most-conservative stack = TAKER both sides + slippage + pro-rata funding.
+# If an edge survives THIS, it is real.
+
+fee_taker:            0.00045    # per side (Binance USD-M, BNB-discounted taker)
+fee_maker:            0.00020    # reference only; the headline path crosses the spread both sides
+slippage_per_side:    0.00010    # 1 bp per side
+funding_avg_per_8h:   0.00010    # average funding drag per 8h stamp (magnitude)
+funding_bars_per_8h:  32         # 8h / 15m
+
+# Derived (kept explicit so the arithmetic is auditable, not hidden in code):
+round_trip_fixed:     0.00110    # 2 * (fee_taker + slippage_per_side)
+
+# theta is symmetric in magnitude and grows with hold time via pro-rata funding.
+#   theta_economic(h) = 2 * (round_trip_fixed + funding_avg_per_8h * h / funding_bars_per_8h)
+#   -> theta_economic(1)  ~= 0.00221  (0.221%)
+#   -> theta_economic(16) ~= 0.00230  (0.230%)
+theta_economic_formula: "2 * (round_trip_fixed + funding_avg_per_8h * h / funding_bars_per_8h)"
+
+# Funding SIGN is applied per-trade in G5 expectancy (a long pays positive funding,
+# a short receives it, on average). theta itself stays symmetric.
+funding_sign_aware: true

@@ -1,0 +1,41 @@
+# Pre-registered verdict contract. Written BEFORE any modeling; frozen at
+# pre-registration-v1. See docs/superpowers/specs/2026-07-10-features-labels-design.md
+# (D9) and docs/registration_log.md.
+#
+# G5 is DECISIVE. Accuracy / F1 / AUC are DIAGNOSTICS ONLY, NEVER verdicts.
+# Any change to this file after pre-registration must be logged in
+# docs/registration_log.md as a dated amendment with a reason — a gate contract
+# that quietly shrinks is exactly the failure mode this file exists to prevent.
+
+G1_edge:
+  rule: "directional edge >= 3pp over majority baseline on the non-overlapping held-out metric"
+  min_edge_pp: 3.0
+
+G2_significance:
+  rule: "block-bootstrap 95% CI lower bound of net expectancy > 0"
+  bootstrap: block
+  ci: 0.95
+
+G3_calibration:
+  rule: "post-calibration Brier <= 0.24 AND reliability slope in [0.8, 1.2]"
+  brier_max: 0.24
+  slope_range: [0.8, 1.2]
+
+G4_stability:
+  rule: "positive net edge in >= 5 of 6 walk-forward folds AND positive edge in at least one non-trending (range/chop) regime"
+  min_folds_positive: 5
+  n_folds: 6
+  require_nontrending_regime: true
+
+G5_net_expectancy:   # DECISIVE
+  rule: "PASS iff net_expectancy > 0 AND block-bootstrap 95% CI lower bound > net_expectancy_ci_lower_floor AND held-out (+/-1)-class trade count >= 300"
+  net_expectancy_ci_lower_floor: -0.00055   # = -round_trip_fixed/2, per master registration (NOT 0.0)
+  # rationale: separates "point-positive, CI slightly straddling zero -> proceed to
+  # paper-trading gate with more data" from "CI deeply negative -> kill". A 0.0 floor
+  # would demand ~t-stat 2 at 300 trades and collapse the 3-way outcome space into
+  # near-always-kill. Gate values are frozen at registration; tightening-after-the-fact
+  # is itself a violation.
+  min_trades: 300
+  below_min_trades_verdict: insufficient_evidence   # NOT pass, NOT fail-for-tweaking
+  funding: sign_aware        # longs pay positive funding, shorts receive; applied per-trade
+  eval_subsample: nonoverlap_every_h_th_bar
