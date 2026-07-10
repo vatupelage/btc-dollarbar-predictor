@@ -19,8 +19,9 @@ def developable_index(open_time, heldout_start_ms: int) -> np.ndarray:
 
 def guard_no_heldout(open_time_subset, heldout_start_ms: int) -> None:
     arr = np.asarray(open_time_subset)
-    assert arr.size == 0 or arr.max() < heldout_start_ms, \
-        "leak: train/dev matrix contains open_time >= heldout.start_ms"
+    if arr.size and arr.max() >= heldout_start_ms:
+        raise AssertionError(
+            "leak: train/dev matrix contains open_time >= heldout.start_ms")
 
 
 def walk_forward_folds(open_time, heldout_start_ms: int, k_folds: int = 6,
