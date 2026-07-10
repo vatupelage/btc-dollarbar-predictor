@@ -53,3 +53,19 @@ def test_symmetric_audit_materials_present():
         assert lab[f"theta_econ_h{h}"].iloc[0] == pytest.approx(theta_economic(h, COSTS))
     assert "open_time" in lab.columns
     assert not any(c.startswith("vol_scaled") for c in lab.columns)
+
+def test_gap_and_end_forward_window_nan_masked():
+    # inject a grid gap before index 10; end-of-series also invalidates forward windows
+    ot = np.arange(0, 20 * STEP, STEP, dtype="int64")
+    ot[10:] += 3 * STEP                        # step 9->10 becomes 4*STEP != STEP (a gap)
+    close = pd.Series(np.linspace(100.0, 120.0, 20))
+    high = close + 1.0
+    low = close - 1.0
+    df = pd.DataFrame({"open_time": ot, "high": high, "low": low, "close": close})
+    lab = build_labels(df, {"horizon_bars": [2]}, COSTS)
+    # row 8's forward window [9,10] spans the gap -> all per-row columns NaN, INCLUDING ambig
+    for c in ("label_h2", "r_h2", "mfe_h2", "mae_h2", "ambig_econ_h2"):
+        assert np.isnan(lab[c].iloc[8]), c
+    # last h rows run off the end -> NaN, INCLUDING ambig
+    for c in ("label_h2", "r_h2", "mfe_h2", "mae_h2", "ambig_econ_h2"):
+        assert np.isnan(lab[c].iloc[19]), c

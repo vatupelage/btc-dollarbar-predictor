@@ -84,6 +84,8 @@ def build_labels(bars_df: pd.DataFrame, params: dict, costs: dict) -> pd.DataFra
         r_arr = r_h.to_numpy().copy(); r_arr[invalid] = np.nan
         mfe = mfe.copy(); mae = mae.copy()
         mfe[invalid] = np.nan; mae[invalid] = np.nan
+        amb = amb.astype(float)
+        amb[invalid] = np.nan
         out[f"label_h{h}"] = lab
         out[f"r_h{h}"] = r_arr
         out[f"mfe_h{h}"] = mfe
