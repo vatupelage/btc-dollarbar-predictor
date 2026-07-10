@@ -197,6 +197,53 @@ def write_feature_readiness_report(bars_parquet, reports_dir) -> Path:
     return out
 
 
+def write_features_report(features_df, reports_dir) -> Path:
+    reports_dir = Path(reports_dir); reports_dir.mkdir(parents=True, exist_ok=True)
+    cols = [c for c in features_df.columns if c != "open_time"]
+    n = len(features_df)
+    lines = ["# Features Report — 15m causal panel", "",
+             f"- Rows: **{n:,}**", f"- Feature columns: **{len(cols)}**", "",
+             "## Feature coverage (non-NaN)", "",
+             "| feature | non-NaN | coverage |", "|---|---|---|"]
+    for c in cols:
+        nn = int(features_df[c].notna().sum())
+        lines.append(f"| {c} | {nn:,} | {nn / n:.3%} |")
+    out = reports_dir / "features_report.md"
+    out.write_text("\n".join(lines))
+    return out
+
+
+def write_labels_report(labels_df, params, reports_dir) -> Path:
+    reports_dir = Path(reports_dir); reports_dir.mkdir(parents=True, exist_ok=True)
+    lines = ["# Labels Report — fixed-horizon 3-class + path-stat audit", ""]
+    for h in params["horizon_bars"]:
+        lab = labels_df[f"label_h{h}"]
+        mfe = labels_df[f"mfe_h{h}"]; mae = labels_df[f"mae_h{h}"]
+        theta = float(labels_df[f"theta_econ_h{h}"].dropna().iloc[0])
+        valid = lab.notna()
+        nvalid = int(valid.sum())
+        counts = {k: int((lab == k).sum()) for k in (-1.0, 0.0, 1.0)}
+        dead_frac = counts[0.0] / nvalid if nvalid else float("nan")
+        ambig_rate = float(labels_df[f"ambig_econ_h{h}"][valid].mean()) if nvalid else float("nan")
+        # symmetric stop-out audit
+        longs = valid & (lab == 1.0)
+        shorts = valid & (lab == -1.0)
+        long_stop = float((mae[longs] <= -theta).mean()) if longs.any() else float("nan")
+        short_stop = float((mfe[shorts] >= theta).mean()) if shorts.any() else float("nan")
+        lines += [f"## Horizon h={h}  (theta_econ = {theta:.5f})", "",
+                  f"- Valid labels: **{nvalid:,}**",
+                  f"- Class balance: -1 **{counts[-1.0]:,}** / 0 **{counts[0.0]:,}** / +1 **{counts[1.0]:,}**",
+                  f"- Dead-zone fraction: **{dead_frac:.3%}**",
+                  f"- Ambiguous-bar rate (economic theta): **{ambig_rate:.3%}**", "",
+                  "### Stop-out audit (path-blindness of endpoint labels)", "",
+                  f"- **long** +1 winners whose MAE <= -theta (would have stopped out): **{long_stop:.3%}**",
+                  f"- **short** -1 winners whose MFE >= +theta (would have stopped out): **{short_stop:.3%}**",
+                  ""]
+    out = reports_dir / "labels_report.md"
+    out.write_text("\n".join(lines))
+    return out
+
+
 def main() -> None:
     from src.config import load_params
     p = load_params()
