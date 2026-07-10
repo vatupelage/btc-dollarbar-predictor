@@ -52,3 +52,15 @@ def test_ewma_vol_matches_pandas():
     s = pd.Series(np.random.default_rng(3).standard_normal(300) * 0.01)
     expected = s.ewm(span=96, adjust=False).std()
     pd.testing.assert_series_equal(ewma_vol(s, 96), expected, check_names=False)
+
+def test_gap_detection_beyond_warmup():
+    # gap dropped at index 600, well past the 384-bar warm-up, so any NaN here
+    # is caused by gap-detection, not warm-up.
+    b = _bars(1000)
+    b = b.drop(index=600).reset_index(drop=True)
+    f = build_features(b, P)
+    col = "mean_price_ratio"
+    assert not np.isnan(f.loc[500, col])   # past warm-up, before gap -> valid
+    assert np.isnan(f.loc[600, col])       # first row after the gap
+    assert np.isnan(f.loc[983, col])       # last row whose 384-window still spans the gap
+    assert not np.isnan(f.loc[984, col])   # window cleared the gap -> valid again
