@@ -2,6 +2,7 @@
 /data/raw/
 /data/bars/
 /data/features/
+/data/labels/
 /data/klines/
 # reports figures kept, but large binaries ignored by default; markdown tracked
 # subagent-driven-development scratch (ledger, briefs, review packages)
