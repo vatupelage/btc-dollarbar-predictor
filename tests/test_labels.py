@@ -54,6 +54,30 @@ def test_symmetric_audit_materials_present():
     assert "open_time" in lab.columns
     assert not any(c.startswith("vol_scaled") for c in lab.columns)
 
+def test_labels_do_not_read_past_heldout_boundary():
+    # contiguous no-gap grid of 50 bars; bars 0..39 developable, 40..49 held-out
+    n = 50
+    ot = np.arange(0, n * STEP, STEP, dtype="int64")
+    close = pd.Series(np.linspace(100.0, 120.0, n))
+    high = close + 1.0
+    low = close - 1.0
+    df = pd.DataFrame({"open_time": ot, "high": high, "low": low, "close": close})
+    params = {"horizon_bars": [4], "heldout": {"start_ms": int(ot[40])}}
+    lab = build_labels(df, params, COSTS)
+    cols = ("label_h4", "r_h4", "mfe_h4", "mae_h4", "ambig_econ_h4")
+    # developable bars whose h=4-ahead window crosses into held-out (40..49) -> NaN
+    for i in (36, 37, 38, 39):
+        for c in cols:
+            assert np.isnan(lab[c].iloc[i]), (i, c)
+    # bar 35's window [36..39] is entirely developable -> not NaN
+    for c in cols:
+        assert not np.isnan(lab[c].iloc[35]), c
+    # held-out bar 41: window [42..45], well clear of tail (41+4=45 < 46=50-4)
+    # -> NOT masked by the boundary-crossing rule; it computes its own labels
+    for c in cols:
+        assert not np.isnan(lab[c].iloc[41]), c
+
+
 def test_gap_and_end_forward_window_nan_masked():
     # inject a grid gap before index 10; end-of-series also invalidates forward windows
     ot = np.arange(0, 20 * STEP, STEP, dtype="int64")
@@ -62,7 +86,9 @@ def test_gap_and_end_forward_window_nan_masked():
     high = close + 1.0
     low = close - 1.0
     df = pd.DataFrame({"open_time": ot, "high": high, "low": low, "close": close})
-    lab = build_labels(df, {"horizon_bars": [2]}, COSTS)
+    # heldout far beyond the array so it never interacts with the gap/end masking under test
+    params = {"horizon_bars": [2], "heldout": {"start_ms": int(ot[-1]) + STEP}}
+    lab = build_labels(df, params, COSTS)
     # row 8's forward window [9,10] spans the gap -> all per-row columns NaN, INCLUDING ambig
     for c in ("label_h2", "r_h2", "mfe_h2", "mae_h2", "ambig_econ_h2"):
         assert np.isnan(lab[c].iloc[8]), c

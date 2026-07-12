@@ -72,6 +72,8 @@ def build_labels(bars_df: pd.DataFrame, params: dict, costs: dict) -> pd.DataFra
     df = bars_df.reset_index(drop=True)
     close, high, low = df["close"], df["high"], df["low"]
     ot = df["open_time"].to_numpy()
+    n = len(ot)
+    heldout_start = params["heldout"]["start_ms"]
     out = pd.DataFrame({"open_time": df["open_time"]})
     for h in params["horizon_bars"]:
         theta = theta_economic(h, costs)
@@ -79,6 +81,13 @@ def build_labels(bars_df: pd.DataFrame, params: dict, costs: dict) -> pd.DataFra
         mfe, mae = path_stats(high, low, close, h)
         amb = ambiguous_econ(high, low, close, h, theta)
         invalid = _fwd_gap_invalid(ot, h)
+        # a developable bar whose h-ahead bar is held-out reads a held-out close;
+        # NaN it out (held-out bars' own labels are untouched: ot[i] < heldout_start is False for them)
+        far = np.arange(n) + h
+        crosses = np.zeros(n, dtype=bool)
+        ok = far < n
+        crosses[ok] = (ot[ok] < heldout_start) & (ot[far[ok]] >= heldout_start)
+        invalid = invalid | crosses
         lab = label3(r_h.to_numpy(), theta)
         lab[invalid] = np.nan
         r_arr = r_h.to_numpy().copy(); r_arr[invalid] = np.nan

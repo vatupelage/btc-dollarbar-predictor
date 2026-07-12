@@ -1,7 +1,9 @@
 import numpy as np
+import pandas as pd
 import pytest
 from src.splits import (developable_index, guard_no_heldout,
-                        walk_forward_folds, nonoverlap_subsample)
+                        walk_forward_folds, nonoverlap_subsample,
+                        write_fold_boundaries)
 
 STEP = 900_000
 
@@ -46,6 +48,28 @@ def test_walk_forward_matches_registered_tiling():
     assert len(folds) == 6
     assert folds[0][1].min() == 27_759            # seed = 194289 - 6*27755
     assert folds[-1][1].max() == 194_288          # last val bar = last developable
+
+def test_write_fold_boundaries_emits_literal_timestamps(tmp_path):
+    ot = _ot(1000)
+    hb = 700 * STEP                               # 700 developable bars
+    folds = walk_forward_folds(ot, hb, k_folds=6, val_block_bars=100,
+                               purge_bars=16, embargo_bars=48)
+    out_path = write_fold_boundaries(ot, folds, tmp_path)
+    assert out_path == tmp_path / "fold_boundaries.md"
+    text = out_path.read_text()
+
+    def iso(ms):
+        return pd.Timestamp(int(ms), unit="ms", tz="UTC").strftime("%Y-%m-%d %H:%M")
+
+    for f, (tr, va) in enumerate(folds, 1):
+        train_end_iso = iso(ot[tr[-1]])
+        val_start_iso = iso(ot[va[0]])
+        val_end_iso = iso(ot[va[-1]])
+        val_start_ms = int(ot[va[0]])
+        line = (f"| {f} | {len(tr):,} | {train_end_iso} | {val_start_iso} | "
+                f"{val_end_iso} | {val_start_ms} |")
+        assert line in text, (f, line)
+
 
 def test_nonoverlap_subsample():
     m = nonoverlap_subsample(10, 4)
