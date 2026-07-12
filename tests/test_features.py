@@ -48,6 +48,18 @@ def test_gap_spanning_rows_are_nan():
     gpos = 200                                       # first row after the removed candle
     assert np.isnan(f.loc[gpos, "mean_price_ratio"])
 
+def test_zero_quote_volume_bar_does_not_poison_vol_z():
+    # exchange-outage bars have quote_volume == 0 (contiguous in time, so the
+    # time-gap mask does NOT catch them). log(0) = -inf would silently poison the
+    # rolling vol_z window with finite-looking garbage. The bar itself and any
+    # window that spans it must be NaN, and no value may be non-finite.
+    b = _bars(500)
+    b.loc[300, ["quote_volume", "taker_buy_quote_volume"]] = 0.0
+    f = build_features(b, P)
+    assert np.isnan(f.loc[300, "vol_z"])                 # the outage bar itself
+    assert np.isfinite(f["vol_z"].to_numpy()[np.isfinite(f["vol_z"].to_numpy())]).all()
+    assert not np.isneginf(f["vol_z"].to_numpy()).any()  # no -inf anywhere
+
 def test_ewma_vol_matches_pandas():
     s = pd.Series(np.random.default_rng(3).standard_normal(300) * 0.01)
     expected = s.ewm(span=96, adjust=False).std()

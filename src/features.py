@@ -31,6 +31,12 @@ def build_features(bars_df: pd.DataFrame, params: dict) -> pd.DataFrame:
 
     close = df["close"]; opn = df["open"]; high = df["high"]; low = df["low"]
     log_ret = np.log(close / close.shift(1))
+    # exchange-outage bars carry quote_volume == 0 (no trades; contiguous in time,
+    # so the time-gap mask does NOT catch them). Mask to NaN so log() stays NaN
+    # rather than -inf, and 0/0 taker ratios stay NaN — both then propagate as NaN
+    # through the rolling z-score windows they span (dropped in modeling) instead
+    # of silently poisoning those windows.
+    qv_pos = df["quote_volume"].where(df["quote_volume"] > 0)
 
     rv_fast = ewma_vol(log_ret, fast)
     rv_mid = ewma_vol(log_ret, mid)             # == sigma_robust
@@ -42,14 +48,14 @@ def build_features(bars_df: pd.DataFrame, params: dict) -> pd.DataFrame:
     out["hl_range"] = (high - low) / close
     out["hl_range_norm"] = out["hl_range"] / rv_mid
     out["mean_price_ratio"] = close / close.rolling(sma_w).mean()
-    taker_ratio = df["taker_buy_quote_volume"] / df["quote_volume"]
+    taker_ratio = df["taker_buy_quote_volume"] / qv_pos
     out["taker_buy_ratio"] = taker_ratio
     out["rv_fast_mid"] = rv_fast / rv_mid
     out["rv_mid_slow"] = rv_mid / rv_slow
     out["shock_ratio"] = log_ret.abs() / rv_mid
     for L in lags:
         out[f"mom_{L}"] = log_ret.rolling(L).sum() / (rv_mid * np.sqrt(L))
-    lqv = np.log(df["quote_volume"])
+    lqv = np.log(qv_pos)
     out["vol_z"] = (lqv - lqv.rolling(volz_w).mean()) / lqv.rolling(volz_w).std()
     imb = 2 * taker_ratio - 1
     out["taker_imb_z"] = (imb - imb.rolling(imbz_w).mean()) / imb.rolling(imbz_w).std()
