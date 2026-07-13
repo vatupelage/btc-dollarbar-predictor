@@ -39,6 +39,73 @@ splits:
   purge_bars: 16                # = h_max
   embargo_bars: 48              # ~12h, both sides
 
+# --- Modeling pre-registration (frozen at modeling-registration-v1) ---
+# See docs/superpowers/specs/2026-07-13-modeling-design.md (R1-R5) + registration_log.md.
+# Grids are LITERAL pre-registered facts; selection is TRAIN/VAL-fold only; NO grid
+# expansion after first results (new ideas -> deferred_followups, never a grid above).
+modeling:
+  # Feature sets: CORE = Wang-parity, ADDED = the frozen extras (D2). Evaluated CORE then CORE+ADDED.
+  feature_sets:
+    core:  [ret, log_ret, hl_range, hl_range_norm, mean_price_ratio, taker_buy_ratio]
+    added: [rv_fast_mid, rv_mid_slow, shock_ratio, mom_1, mom_4, mom_16, mom_48,
+            vol_z, taker_imb_z, tod_sin, tod_cos, sess_asia, sess_eu, sess_us]
+
+  # R1 — model set (all trees 3-way softmax over {-1,0,+1}).
+  tree_models: [xgboost, random_forest, lightgbm]
+  class_weight_grid: [balanced, none]   # small frozen alternative to the 'balanced' default
+
+  # R2 — hyperparameter grids (literal).
+  trees:
+    max_depth:     [3, 5, 7]
+    n_estimators:  [200, 500]
+    learning_rate: [0.05, 0.1]          # RF uses depth/estimators only (ignores learning_rate)
+  lstm:
+    window: [10, 30, 50]
+    architectures:                      # exactly the two registered variants
+      - "LSTM(64)->Dropout(0.2)->Dense(3,softmax)"
+      - "LSTM(50)->Dropout(0.2)->LSTM(32)->Dropout(0.2)->Dense(3,softmax)"
+    adam_lr: 0.001
+    batch_size: [32, 64]
+    early_stopping_patience: 15         # on validation loss
+    class_weight_in_loss: true
+
+  # R3 — multiclass calibration for G3 (DECIDED; register as-is).
+  calibration:
+    method: isotonic_ovr                # one-vs-rest isotonic regression
+    fit_on: validation_folds
+    classes: [1, -1]                    # traded classes only; 0 not calibrated, not gated
+    # G3 per traded class: post-calibration Brier <= 0.24 AND reliability slope in [0.8, 1.2]
+
+  # R4 — trading policy (3-class).
+  policy:
+    rule: "long iff P(+1) >= p_star ; short iff P(-1) >= p_star ; else flat"
+    p_star_min: 0.34
+    p_star_max: 0.80
+    p_star_step: 0.02
+    select_on: validation_folds
+    g5_eval_subsample: nonoverlap_every_h_th_bar
+    g5_bootstrap_block: h               # block-bootstrap block size = horizon
+
+  # R5 — inflation-audit row definitions (audit runs AFTER honest results are recorded).
+  inflation_audit:
+    run_after_honest_results: true
+    row0_faithful_wang:
+      tree_split: chronological_80_20
+      lstm_split: stratified_shuffled
+      labels: binary_drop_flats
+      binary_theta: 0.005
+      horizon_selection: full_pre_heldout_min_flat_count
+      metrics: overlapping
+      costs: false
+      endpoint: accuracy
+    fix_rows_cumulative:                # each row toggles exactly one flaw, cumulatively
+      - F2_train_only_horizon
+      - F3_chronological_purged_lstm
+      - F1_purge_embargo_nonoverlap_bootstrap
+      - F4_3class_econ_g5               # = our full protocol
+
+  deferred_followups: []                # anything post-results lands here, NEVER in a grid above
+
 # Paths
 raw_dir: data/raw               # aggTrades (Track B only)
 klines_dir: data/klines         # 15m klines zips (retained)

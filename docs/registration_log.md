@@ -53,3 +53,32 @@ walk-forward; funding applied sign-aware in G5 expectancy.
 
 **Prior registered fact referenced above (from Phase 0-1, commit 056c3a1):** the immutable
 held-out boundary `heldout.start_ms = 1752696900000` (2025-07-16T20:15:00Z).
+
+---
+
+## 2026-07-13 — Modeling pre-registration (`modeling-registration-v1`)
+
+Freezes the model set, hyperparameter grids, calibration method, trading policy, and
+inflation-audit row definitions **before** any model is trained or any result is seen.
+Same evidentiary logic as `pre-registration-v1`: the commit that adds this entry is the
+timestamp proof that the contracts predate the implementation. The five-gate verdict
+contract (`gates.yaml`) and the cost model (`costs.yaml`) are **unchanged** — this entry
+adds a `modeling:` block to `params.yaml` and does not touch any frozen gate or cost value.
+
+**Artifacts frozen by this entry:**
+- `config/params.yaml` — new `modeling:` block (R1–R5 literals; grids never expanded post-results).
+- `docs/superpowers/specs/2026-07-13-modeling-design.md` — the modeling design (R1–R5 + verdict contract + build order).
+
+**Registration items:**
+
+- **R1 — Model set.** Trees: XGBoost (`multi:softprob`), Random Forest, LightGBM (multiclass), all 3-way softmax over {−1,0,+1}. LSTM with a 3-unit softmax head on the same chronological purged folds (`StandardScaler` fit per training fold only; windows may not straddle fold boundaries). Class imbalance via per-class weights (`balanced` default + a `{balanced, none}` frozen alternative). Wang's binary `scale_pos_weight` survives **only** in the binary-drop-flats replication track (R5 Row 0).
+- **R2 — Hyperparameter grids (literal).** Trees: `max_depth ∈ {3,5,7}`, `n_estimators ∈ {200,500}`, `learning_rate ∈ {0.05,0.1}` (RF: depth/estimators only). LSTM: `window ∈ {10,30,50}`; the two registered architectures; `Adam lr=1e-3`; `batch ∈ {32,64}`; early-stopping patience 15 on val loss; class weights in the loss. **All selection (h, hyperparameters, weights, p\*) on train/val folds only. No grid expansion after first results — new ideas go to `deferred_followups`.**
+- **R3 — Calibration (DECIDED here, not reopened).** One-vs-rest isotonic regression, fit on validation folds, for the **+1 and −1 classes only**. G3 evaluated per traded class: post-calibration Brier ≤ 0.24 and reliability slope ∈ [0.8, 1.2]. The 0 class is not calibrated and not gated.
+- **R4 — Trading policy.** Act long iff calibrated `P(+1) ≥ p*`; short iff calibrated `P(−1) ≥ p*`; else flat. `p*` swept on validation folds only over `[0.34, 0.80]` step `0.02`. G5 expectancy on the resulting ±1 trades, sign-aware funding per `costs.yaml`, evaluated on the non-overlapping every-h-th-bar subsample with block-bootstrap (block = h) CIs.
+- **R5 — Inflation-audit rows (exact, before results exist).** Row 0 = faithful Wang protocol (chronological 80/20 trees; stratified-shuffled LSTM; binary drop-flats labels, θ=0.005; horizon selected on the FULL pre-heldout data by min-flat-count; overlapping metrics; no costs; accuracy endpoint). Rows 1–4 apply fixes cumulatively: +F2 (train-only horizon) → +F3 (chronological purged LSTM) → +F1 (purge/embargo + non-overlap metrics + block bootstrap) → +F4 (3-class economic labels + G5 net expectancy = our full protocol). **The audit runs AFTER the honest-protocol results are complete and recorded — never before.**
+
+**Verdict contract (three registered outcomes + committed response):** KILL (G5 CI deeply negative or point estimate ≤ 0 across horizons) → kill memo, no grid expansion / no new features / no re-runs. POSITIVE-BUT-UNCERTAIN (point estimate > 0, CI LB in (−0.00055, 0]) → proceed-to-paper-trading-spec as a new gated cycle, no live capital. CLEAR PASS (all gates green incl. CI LB > 0) → live-consideration memo with the three most likely live failure modes; triple-barrier branch (a) and Track B branch (a) escalation gates unlock. Most likely honest outcome: kill at short horizons with anything real living at h = 8–16 — a success of the pipeline.
+
+**Held-out discipline (restated):** train/CV reads only `open_time < heldout.start_ms`; the held-out block is touched **exactly once**, at build step 5, only for the single pre-selected `(model, feature set, h, p*)` combination fully determined by these rules before the file is opened.
+
+**Non-goals:** no triple-barrier construction, no Track B / aggTrades, no feature additions, no held-out access before sign-off, **no gate edits of any kind.**
