@@ -94,3 +94,13 @@ Recorded at the modeling build's Checkpoint 1, before Task 6 (evaluate) is built
 **Why this is a clarification, not an amendment:** R3 (`modeling-registration-v1`) pins *what* G3 measures — OvR isotonic fit on validation folds, Brier ≤ 0.24, reliability slope ∈ [0.8, 1.2], traded classes only — but is **silent on the eval-split mechanics**. Fitting isotonic and scoring G3 on the *same* fold is in-sample: isotonic is flexible enough to near-perfectly calibrate the data it was fit on, so that column would read ~always-pass and carry zero information at the checkpoint where it is consulted (a self-grading exam). Choosing an out-of-sample split implements an unregistered mechanic correctly; it changes **no** registered gate value and no threshold. The **decisive** held-out G3 (final test) is out-of-sample regardless (isotonic fit on the last validation fold, applied to held-out).
 
 **No gate value changed.** G3 thresholds remain `brier_max = 0.24`, `slope_range = [0.8, 1.2]` per `config/gates.yaml`.
+
+---
+
+## 2026-07-13 — Clarification: p* selection maximizes mean_net subject to the trade floor (not a gate change)
+
+Recorded during the modeling build, before the full tree grid is run. Prompted by a real-data probe that exposed a degenerate selector.
+
+**Decision:** on the validation folds, the trading threshold `p*` is selected as the value that **maximizes pooled net expectancy (mean_net) among the p* whose pooled ±1-trade count is ≥ the G5 minimum (`min_trades = 300`)**. If **no** p* in the grid clears the trade floor, the config is `insufficient_evidence` and the reported operating point is the p* with the **most trades** (most evidence; ties broken toward the lower p*) — never a cherry-picked low-volume point.
+
+**Why:** R4 (`modeling-registration-v1`) registers *how p\* is swept* (`[0.34, 0.80]` step `0.02` on validation folds) but **not the selection objective**. A naive max-mean_net selector with no trade floor climbs to the top of the p*/volume curve where 1–4 lucky trades produce a spuriously large mean — a pure selection artifact. Constraining selection to operating points the verdict can actually evaluate (≥ 300 trades) removes the artifact and surfaces the honest fail/insufficient result. Selecting on the **point estimate** (mean_net) — not on the block-bootstrap CI lower bound that G5's decisive condition tests — deliberately keeps the selector and the verdict statistic **separate**, so the CI remains an independent test the selected operating point must survive (avoids the "chosen to pass the gate" critique). This changes **no** registered gate value; `min_trades = 300` and the CI floor `-0.00055` are unchanged, read from `config/gates.yaml`.
