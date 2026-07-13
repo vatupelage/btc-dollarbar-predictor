@@ -64,17 +64,23 @@ def evaluate_config(panel, params, h, feature_set, model_name, hp, weight_mode,
         g3_pass.append(g3_report(iso, rec["proba"], rec["y"])["pass_g3"])
         fold_counts.append({"fold": rec["fold"], "h": h, "n_val": rec["n_val"]})
         for p in p_star_grid:
-            res = g5_expectancy(cal, rec["r"], h, float(p), costs)
+            res = g5_expectancy(cal, rec["r"], h, float(p), costs, n_boot=0)
             per_pstar[float(p)].append(res["mean_net"])
             pooled[float(p)]["proba"].append(cal); pooled[float(p)]["r"].append(rec["r"])
     # 3) pick best p* by pooled mean_net among p* clearing the G5 trade floor
     #    (validation folds only); see 2026-07-13 registration clarification.
+    # Sweep runs WITHOUT bootstrap (n_boot=0): p*-selection only needs mean_net/
+    # n_trades, so the 2000-sample block-bootstrap CI -- discarded for every
+    # non-selected p* -- is skipped here and computed once below, only for the
+    # selected p*. This does not change any reported number (see 2026-07-13
+    # performance clarification).
     results = {}
     for p in p_star_grid:
         pr = np.vstack(pooled[float(p)]["proba"]); rr = np.concatenate(pooled[float(p)]["r"])
-        results[float(p)] = g5_expectancy(pr, rr, h, float(p), costs)
+        results[float(p)] = g5_expectancy(pr, rr, h, float(p), costs, n_boot=0)
     best_p = select_best_pstar(results, _MIN_TRADES)
-    best = results[best_p]
+    best = g5_expectancy(np.vstack(pooled[best_p]["proba"]),
+                         np.concatenate(pooled[best_p]["r"]), h, best_p, costs)
     stab = g4_stability(per_pstar[best_p])
     return {"model": model_name, "feature_set": feature_set, "h": h,
             "hp": hp, "weight_mode": weight_mode, "best_p_star": best_p,

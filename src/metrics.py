@@ -81,7 +81,10 @@ def g5_expectancy(proba, r, h, p_star, costs, seed=17, n_boot=2000, ci=0.95) -> 
                      for i in rows])
     n = len(nets)
     mean_net = float(nets.mean()) if n else float("nan")
-    ci_low, ci_high = _block_bootstrap_ci(nets, h, n_boot, ci, seed)
+    if n_boot <= 0:
+        ci_low = ci_high = float("nan")
+    else:
+        ci_low, ci_high = _block_bootstrap_ci(nets, h, n_boot, ci, seed)
     floor = g5["net_expectancy_ci_lower_floor"]
     if n < g5["min_trades"]:
         verdict = g5["below_min_trades_verdict"]

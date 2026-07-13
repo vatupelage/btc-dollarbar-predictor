@@ -37,6 +37,19 @@ def test_g5_sign_aware_and_nonoverlap_and_insufficient():
     assert out["mean_net"] == pytest.approx(expected, abs=1e-12)
     assert out["verdict"] == "insufficient_evidence"  # < 300 trades
 
+def test_g5_expectancy_n_boot_zero_skips_bootstrap():
+    # n_boot=0 must be a fast path: mean_net and n_trades identical to a full
+    # bootstrapped call on the same inputs, but ci_low/ci_high are NaN (the
+    # 2026-07-13 performance clarification: sweep-time CIs are discarded work).
+    proba = np.tile(_proba(0.05, 0.15, 0.80), (10, 1))
+    r = np.array([0.01, -0.02, 0.01, -0.02, 0.01, -0.02, 0.01, -0.02, 0.01, -0.02])
+    full = g5_expectancy(proba, r, h=2, p_star=0.5, costs=COSTS, n_boot=500)
+    fast = g5_expectancy(proba, r, h=2, p_star=0.5, costs=COSTS, n_boot=0)
+    assert fast["mean_net"] == pytest.approx(full["mean_net"], abs=1e-12)
+    assert fast["n_trades"] == full["n_trades"]
+    assert np.isnan(fast["ci_low"]) and np.isnan(fast["ci_high"])
+
+
 def test_g4_stability_counts_positive_folds():
     out = g4_stability([0.001, -0.0002, 0.0003, 0.0005, -0.0001, 0.0004])
     assert out["n_positive"] == 4 and out["n_folds"] == 6
