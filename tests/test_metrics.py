@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from src.costs import load_costs, net_trade_return
 from src.metrics import (class_diagnostics, g1_edge_pp, trade_signals,
-                         g5_expectancy, g4_stability)
+                         g5_expectancy, g4_stability, _block_bootstrap_ci)
 
 COSTS = load_costs()
 
@@ -40,3 +40,23 @@ def test_g5_sign_aware_and_nonoverlap_and_insufficient():
 def test_g4_stability_counts_positive_folds():
     out = g4_stability([0.001, -0.0002, 0.0003, 0.0005, -0.0001, 0.0004])
     assert out["n_positive"] == 4 and out["n_folds"] == 6
+
+def test_block_bootstrap_ci_circular_wraparound():
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=40)
+
+    # (a) determinism: same seed -> identical (ci_low, ci_high)
+    lo1, hi1 = _block_bootstrap_ci(x, block=8, n_boot=500, ci=0.95, seed=17)
+    lo2, hi2 = _block_bootstrap_ci(x, block=8, n_boot=500, ci=0.95, seed=17)
+    assert (lo1, hi1) == (lo2, hi2)
+
+    # (b) non-degenerate CI when block < n
+    assert lo1 < hi1
+
+    # (c) tail element is reachable: all zeros except a large value at the
+    # last index -> circular wrap must let it into some blocks, pushing
+    # ci_high above 0.
+    tail = np.zeros(40)
+    tail[-1] = 1000.0
+    _, tail_hi = _block_bootstrap_ci(tail, block=8, n_boot=500, ci=0.95, seed=17)
+    assert tail_hi > 0

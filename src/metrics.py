@@ -52,17 +52,21 @@ def trade_signals(proba, p_star) -> np.ndarray:
 
 
 def _block_bootstrap_ci(x, block, n_boot, ci, seed):
+    """Circular moving-block bootstrap (Politis-Romano): block starts range
+    over the full [0, n) and blocks wrap around modulo n, so every element
+    (including the tail) has equal resampling weight."""
     rng = np.random.default_rng(seed)
     n = len(x)
     if n == 0:
         return float("nan"), float("nan")
+    block = min(block, n)
     n_blocks = int(np.ceil(n / block))
+    offsets = np.arange(block)
     means = np.empty(n_boot)
-    starts_hi = max(n - block + 1, 1)
     for b in range(n_boot):
-        starts = rng.integers(0, starts_hi, size=n_blocks)
-        sample = np.concatenate([x[s:s + block] for s in starts])[:n]
-        means[b] = sample.mean()
+        starts = rng.integers(0, n, size=n_blocks)          # any start valid
+        idx = (starts[:, None] + offsets[None, :]) % n       # circular wrap
+        means[b] = x[idx.ravel()[:n]].mean()
     lo = (1 - ci) / 2
     return float(np.quantile(means, lo)), float(np.quantile(means, 1 - lo))
 
