@@ -1,0 +1,105 @@
+"""Validation-fold gate evaluation. Runs a model config across purged folds,
+calibrates on each val fold, sweeps p* on val folds, aggregates G1/G3/G4/G5.
+Held-out is NEVER read here."""
+from __future__ import annotations
+from pathlib import Path
+import numpy as np
+import pandas as pd
+from src.dataset import fold_frames
+from src.train_trees import fit_predict_tree, tree_grid
+from src.calibrate import fit_isotonic_ovr, apply_isotonic_ovr, g3_report
+from src.metrics import class_diagnostics, g1_edge_pp, g5_expectancy, g4_stability
+
+
+def p_star_grid(params: dict) -> np.ndarray:
+    pol = params["modeling"]["policy"]
+    step = pol["p_star_step"]
+    return np.arange(pol["p_star_min"], pol["p_star_max"] + step / 2, step)
+
+
+def evaluate_config(panel, params, h, feature_set, model_name, hp, weight_mode,
+                    p_star_grid, costs) -> dict:
+    frames = fold_frames(panel, params, h, feature_set)
+    # 1) fit each fold's model, cache its raw val proba (chronological fold order)
+    raw = []
+    for fr in frames:
+        proba = fit_predict_tree(model_name, hp, fr["train"]["X"], fr["train"]["y"],
+                                 fr["val"]["X"], weight_mode)
+        raw.append({"fold": fr["fold"], "proba": proba, "y": fr["val"]["y"],
+                    "r": fr["val"]["r"], "n_val": len(fr["val"]["y"])})
+    # 2) anchored cross-fold OUT-OF-SAMPLE calibration (2026-07-13 registration
+    #    clarification): fold f calibrated on folds 1..f-1 pooled val; fold 1 has no
+    #    prior fold -> in-sample fallback, recorded so the report flags it visibly.
+    g1s, g3_pass, fold_counts, g3_insample_folds = [], [], [], []
+    per_pstar = {float(p): [] for p in p_star_grid}          # per-fold mean_net at each p*
+    pooled = {float(p): {"proba": [], "r": []} for p in p_star_grid}
+    for i, rec in enumerate(raw):
+        if i == 0:
+            iso = fit_isotonic_ovr(rec["proba"], rec["y"])   # in-sample fallback
+            g3_insample_folds.append(rec["fold"])
+        else:
+            cal_proba = np.vstack([raw[j]["proba"] for j in range(i)])
+            cal_y = np.concatenate([raw[j]["y"] for j in range(i)])
+            iso = fit_isotonic_ovr(cal_proba, cal_y)
+        cal = apply_isotonic_ovr(iso, rec["proba"])
+        g1s.append(g1_edge_pp(rec["y"], cal))
+        g3_pass.append(g3_report(iso, rec["proba"], rec["y"])["pass_g3"])
+        fold_counts.append({"fold": rec["fold"], "h": h, "n_val": rec["n_val"]})
+        for p in p_star_grid:
+            res = g5_expectancy(cal, rec["r"], h, float(p), costs)
+            per_pstar[float(p)].append(res["mean_net"])
+            pooled[float(p)]["proba"].append(cal); pooled[float(p)]["r"].append(rec["r"])
+    # 3) pick best p* by pooled mean_net (validation folds only)
+    best, best_p = None, None
+    for p in p_star_grid:
+        pr = np.vstack(pooled[float(p)]["proba"]); rr = np.concatenate(pooled[float(p)]["r"])
+        res = g5_expectancy(pr, rr, h, float(p), costs)
+        if best is None or (np.nan_to_num(res["mean_net"], nan=-1e9) >
+                            np.nan_to_num(best["mean_net"], nan=-1e9)):
+            best, best_p = res, float(p)
+    stab = g4_stability(per_pstar[best_p])
+    return {"model": model_name, "feature_set": feature_set, "h": h,
+            "hp": hp, "weight_mode": weight_mode, "best_p_star": best_p,
+            "g1_edge_pp": float(np.mean(g1s)), "pass_g3": bool(np.mean(g3_pass) >= 0.5),
+            "g3_insample_folds": g3_insample_folds,
+            "g5_verdict": best["verdict"], "g5_mean_net": best["mean_net"],
+            "g5_ci_low": best["ci_low"], "g5_n_trades": best["n_trades"],
+            "n_positive_folds": stab["n_positive"], "fold_counts": fold_counts}
+
+
+def run_trees(params, feature_sets=("core", "core_added")) -> pd.DataFrame:
+    from src.dataset import load_panel
+    from src.costs import load_costs
+    panel = load_panel(params); costs = load_costs(); psg = p_star_grid(params)
+    rows = []
+    for cfg in tree_grid(params):
+        for fs in feature_sets:
+            for h in params["horizon_bars"]:
+                rows.append(evaluate_config(panel, params, h, fs, cfg["model_name"],
+                                            cfg["hp"], cfg["weight_mode"], psg, costs))
+    return pd.DataFrame(rows)
+
+
+def any_tree_clears_g1(df: pd.DataFrame, min_edge_pp: float) -> bool:
+    return bool((df["g1_edge_pp"] >= min_edge_pp).any())
+
+
+def write_validation_report(df: pd.DataFrame, path="reports/validation_folds.md") -> Path:
+    out = Path(path)
+    lines = ["# Validation-Fold Gate Report (held-out NOT touched)", "",
+             "G5 decisive. G1/G4 are gates; G3 calibration is scored **out-of-sample** "
+             "(anchored cross-fold; fold 1 = in-sample fallback, flagged in its own "
+             "column). Per-(fold,h) counts shown; fold-6 long-h counts are reduced by "
+             "the label-seam fix (visible, not silent). Read G1 through the drift lens: "
+             "where the majority baseline is drift-weakened (see per-(fold,h) class "
+             "balance in reports/baselines_report.md), a G1 pass leans harder on G4.", "",
+             "| model | feat | h | best p* | G1 pp | G3 | G3 in-sample folds | G5 verdict | mean net | CI low | trades | +folds |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for _, r in df.iterrows():
+        insample = ",".join(str(f) for f in r.g3_insample_folds)
+        lines.append(f"| {r.model} | {r.feature_set} | {int(r.h)} | {r.best_p_star:.2f} "
+                     f"| {r.g1_edge_pp:+.2f} | {'Y' if r.pass_g3 else 'N'} | {insample} "
+                     f"| {r.g5_verdict} | {r.g5_mean_net:+.2e} | {r.g5_ci_low:+.2e} "
+                     f"| {int(r.g5_n_trades)} | {int(r.n_positive_folds)} |")
+    out.write_text("\n".join(lines))
+    return out
