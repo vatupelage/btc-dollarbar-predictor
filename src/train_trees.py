@@ -20,33 +20,14 @@ def sample_weights(y, mode: str) -> np.ndarray:
 
 
 def _reorder(proba, classes_):
-    # classes_ are the shifted labels {0,1,2}; map to columns [0,1,2] deterministically
-    # If not all classes present, pad with zeros for missing classes
-    if len(classes_) == 3:
-        order = np.argsort(classes_)
-        return proba[:, order]
-    else:
-        # Create full 3-class output by padding missing classes with zeros
-        full_proba = np.zeros((proba.shape[0], 3), dtype=proba.dtype)
-        for i, cls in enumerate(classes_):
-            full_proba[:, cls] = proba[:, i]
-        return full_proba
+    order = np.argsort(classes_)
+    return proba[:, order]
 
 
 def fit_predict_tree(model_name, hp, X_train, y_train, X_val,
                      weight_mode, seed=SEED) -> np.ndarray:
     yc = to_class_index(y_train)
     w = sample_weights(y_train, weight_mode)
-
-    # Ensure all classes [0, 1, 2] are present for consistent model output
-    unique_classes = np.unique(yc)
-    if len(unique_classes) < 3:
-        missing_classes = np.setdiff1d([0, 1, 2], unique_classes)
-        # Add one synthetic sample per missing class with zero weight
-        for mc in missing_classes:
-            X_train = np.vstack([X_train, X_train[0:1]])
-            yc = np.append(yc, mc)
-            w = np.append(w, 0.0)
 
     if model_name == "xgboost":
         from xgboost import XGBClassifier

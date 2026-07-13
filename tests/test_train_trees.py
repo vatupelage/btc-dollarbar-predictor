@@ -8,8 +8,9 @@ P = load_params()
 def _toy(n=400, seed=17):
     rng = np.random.default_rng(seed)
     X = rng.normal(0, 1, (n, 4))
-    # separable-ish 3-class signal so proba is well-formed
-    y = np.sign(X[:, 0] + 0.3 * rng.normal(0, 1, n)).astype(int)
+    # separable-ish 3-class signal with a dead zone so {-1,0,+1} all appear
+    raw = X[:, 0] + 0.3 * rng.normal(0, 1, n)
+    y = np.where(raw > 0.35, 1, np.where(raw < -0.35, -1, 0)).astype(int)
     return X, y
 
 def test_sample_weights_balanced_upweights_minority():
