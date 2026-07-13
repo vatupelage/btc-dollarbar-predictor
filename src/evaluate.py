@@ -2,13 +2,15 @@
 calibrates on each val fold, sweeps p* on val folds, aggregates G1/G3/G4/G5.
 Held-out is NEVER read here."""
 from __future__ import annotations
+import os
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
 import pandas as pd
 from src.dataset import fold_frames
 from src.train_trees import fit_predict_tree, tree_grid
 from src.calibrate import fit_isotonic_ovr, apply_isotonic_ovr, g3_report
-from src.metrics import class_diagnostics, g1_edge_pp, g5_expectancy, g4_stability
+from src.metrics import g1_edge_pp, g5_expectancy, g4_stability
 
 
 def p_star_grid(params: dict) -> np.ndarray:
@@ -67,21 +69,90 @@ def evaluate_config(panel, params, h, feature_set, model_name, hp, weight_mode,
             "n_positive_folds": stab["n_positive"], "fold_counts": fold_counts}
 
 
-def run_trees(params, feature_sets=("core", "core_added")) -> pd.DataFrame:
+def format_hp(hp: dict) -> str:
+    """Compact hp label, e.g. 'd5|n500|lr0.1' (RF has no learning_rate)."""
+    s = f"d{hp.get('max_depth')}|n{hp.get('n_estimators')}"
+    lr = hp.get("learning_rate")
+    if lr is not None:
+        s += f"|lr{lr}"
+    return s
+
+
+# --- worker-process globals for config-level parallelism (loaded once per worker
+# via _init_worker; NOT passed per-task so the (large) panel is never re-pickled). ---
+_WORKER_PANEL = None
+_WORKER_PARAMS = None
+_WORKER_COSTS = None
+_WORKER_PSG = None
+
+
+def _init_worker(params):
+    global _WORKER_PANEL, _WORKER_PARAMS, _WORKER_COSTS, _WORKER_PSG
     from src.dataset import load_panel
     from src.costs import load_costs
-    panel = load_panel(params); costs = load_costs(); psg = p_star_grid(params)
-    rows = []
-    for cfg in tree_grid(params):
-        for fs in feature_sets:
-            for h in params["horizon_bars"]:
-                rows.append(evaluate_config(panel, params, h, fs, cfg["model_name"],
-                                            cfg["hp"], cfg["weight_mode"], psg, costs))
-    return pd.DataFrame(rows)
+    _WORKER_PARAMS = params
+    _WORKER_PANEL = load_panel(params)
+    _WORKER_COSTS = load_costs()
+    _WORKER_PSG = p_star_grid(params)
+
+
+def _worker_evaluate(task):
+    cfg, fs, h = task
+    return evaluate_config(_WORKER_PANEL, _WORKER_PARAMS, h, fs, cfg["model_name"],
+                           cfg["hp"], cfg["weight_mode"], _WORKER_PSG, _WORKER_COSTS)
+
+
+def run_trees(params, feature_sets=("core", "core_added")) -> pd.DataFrame:
+    tasks = [(cfg, fs, h) for cfg in tree_grid(params) for fs in feature_sets
+             for h in params["horizon_bars"]]
+    workers = int(os.environ.get("MODELING_WORKERS", "4"))
+
+    if workers <= 1:
+        from src.dataset import load_panel
+        from src.costs import load_costs
+        panel = load_panel(params); costs = load_costs(); psg = p_star_grid(params)
+        rows = [evaluate_config(panel, params, h, fs, cfg["model_name"], cfg["hp"],
+                                cfg["weight_mode"], psg, costs)
+                for cfg, fs, h in tasks]
+    else:
+        try:
+            ex = ProcessPoolExecutor(max_workers=workers, initializer=_init_worker,
+                                     initargs=(params,), max_tasks_per_child=2)
+        except TypeError:
+            # max_tasks_per_child unsupported (pre-3.11) -> omit it
+            ex = ProcessPoolExecutor(max_workers=workers, initializer=_init_worker,
+                                     initargs=(params,))
+        with ex:
+            rows = list(ex.map(_worker_evaluate, tasks))
+
+    df = pd.DataFrame(rows)
+    if len(df):
+        # deterministic order regardless of worker scheduling
+        df["_hp_sort"] = df["hp"].apply(format_hp)
+        df = (df.sort_values(["model", "feature_set", "h", "weight_mode", "_hp_sort"],
+                             kind="mergesort")
+                .drop(columns="_hp_sort")
+                .reset_index(drop=True))
+    return df
 
 
 def any_tree_clears_g1(df: pd.DataFrame, min_edge_pp: float) -> bool:
     return bool((df["g1_edge_pp"] >= min_edge_pp).any())
+
+
+def _fold_counts_table(df: pd.DataFrame) -> list[str]:
+    """Compact per-(feature_set, h) validation fold-count table. fold_counts depends
+    only on feature_set+h (not model/hp), so one representative row per group suffices;
+    this is where the fold-6 long-horizon label-seam reduction becomes visible."""
+    max_fold = max((c["fold"] for fc in df["fold_counts"] for c in fc), default=0)
+    header = ["feature_set", "h"] + [f"fold {i}" for i in range(1, max_fold + 1)]
+    lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+    first = df.drop_duplicates(subset=["feature_set", "h"]).sort_values(["feature_set", "h"])
+    for _, r in first.iterrows():
+        by_fold = {c["fold"]: c["n_val"] for c in r.fold_counts}
+        cells = [str(by_fold.get(i, "")) for i in range(1, max_fold + 1)]
+        lines.append(f"| {r.feature_set} | {int(r.h)} | " + " | ".join(cells) + " |")
+    return lines
 
 
 def write_validation_report(df: pd.DataFrame, path="reports/validation_folds.md") -> Path:
@@ -89,17 +160,23 @@ def write_validation_report(df: pd.DataFrame, path="reports/validation_folds.md"
     lines = ["# Validation-Fold Gate Report (held-out NOT touched)", "",
              "G5 decisive. G1/G4 are gates; G3 calibration is scored **out-of-sample** "
              "(anchored cross-fold; fold 1 = in-sample fallback, flagged in its own "
-             "column). Per-(fold,h) counts shown; fold-6 long-h counts are reduced by "
-             "the label-seam fix (visible, not silent). Read G1 through the drift lens: "
-             "where the majority baseline is drift-weakened (see per-(fold,h) class "
-             "balance in reports/baselines_report.md), a G1 pass leans harder on G4.", "",
-             "| model | feat | h | best p* | G1 pp | G3 | G3 in-sample folds | G5 verdict | mean net | CI low | trades | +folds |",
-             "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+             "column). Per-(feature_set, h) fold counts are in the table below "
+             "('Per-(feature_set, h) validation fold counts'), not per model/hp row "
+             "(fold_counts depends only on feature_set+h); fold-6 long-h counts are "
+             "reduced by the label-seam fix (visible, not silent). Read G1 through the "
+             "drift lens: where the majority baseline is drift-weakened (see "
+             "per-(fold,h) class balance in reports/baselines_report.md), a G1 pass "
+             "leans harder on G4.", "",
+             "| model | feat | h | weight | hp | best p* | G1 pp | G3 | G3 in-sample folds | G5 verdict | mean net | CI low | trades | +folds |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for _, r in df.iterrows():
         insample = ",".join(str(f) for f in r.g3_insample_folds)
-        lines.append(f"| {r.model} | {r.feature_set} | {int(r.h)} | {r.best_p_star:.2f} "
+        lines.append(f"| {r.model} | {r.feature_set} | {int(r.h)} | {r.weight_mode} "
+                     f"| {format_hp(r.hp)} | {r.best_p_star:.2f} "
                      f"| {r.g1_edge_pp:+.2f} | {'Y' if r.pass_g3 else 'N'} | {insample} "
                      f"| {r.g5_verdict} | {r.g5_mean_net:+.2e} | {r.g5_ci_low:+.2e} "
                      f"| {int(r.g5_n_trades)} | {int(r.n_positive_folds)} |")
+    lines += ["", "## Per-(feature_set, h) validation fold counts", ""]
+    lines += _fold_counts_table(df)
     out.write_text("\n".join(lines))
     return out

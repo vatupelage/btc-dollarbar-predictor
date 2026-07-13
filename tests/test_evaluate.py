@@ -3,6 +3,8 @@ import pandas as pd
 import pytest
 from src.config import load_params
 from src.evaluate import p_star_grid, evaluate_config, any_tree_clears_g1
+import src.evaluate as ev
+from src.dataset import fold_frames
 from src.costs import load_costs
 
 P = load_params(); COSTS = load_costs()
@@ -41,6 +43,43 @@ def test_evaluate_config_returns_gate_fields(monkeypatch):
               "n_positive_folds", "best_p_star", "fold_counts", "g3_insample_folds"):
         assert k in rec
     assert rec["g3_insample_folds"] == [1]   # fold 1 = in-sample fallback, flagged
+
+def test_calibration_pools_earlier_folds_out_of_sample(monkeypatch):
+    # Regression guard for the 2026-07-13 registration clarification: fold f>1 must
+    # calibrate on POOLED folds 1..f-1 (out-of-sample), never on its own val fold.
+    # Spy on fit_isotonic_ovr to record the calibration-set size per call; if
+    # evaluate_config regressed to same-fold (in-sample) calibration for fold i>0,
+    # calibration_sizes[i] would equal val_sizes[i] instead of sum(val_sizes[:i]),
+    # and the assertions below would FAIL.
+    monkeypatch.setitem(P["splits"], "val_block_bars", 200)
+    monkeypatch.setitem(P["splits"], "k_folds", 3)
+    monkeypatch.setitem(P["heldout"], "start_ms", int(1e18))
+    panel = _tiny_panel()
+
+    real_fit_isotonic_ovr = ev.fit_isotonic_ovr
+    calibration_sizes = []
+
+    def spy(proba, y):
+        calibration_sizes.append(len(y))
+        return real_fit_isotonic_ovr(proba, y)
+
+    monkeypatch.setattr(ev, "fit_isotonic_ovr", spy)
+    evaluate_config(panel, P, h=1, feature_set="core",
+                    model_name="random_forest",
+                    hp={"max_depth": 3, "n_estimators": 50},
+                    weight_mode="balanced",
+                    p_star_grid=p_star_grid(P), costs=COSTS)
+
+    frames = fold_frames(panel, P, h=1, feature_set="core")
+    val_sizes = [len(fr["val"]["y"]) for fr in frames]
+    assert len(calibration_sizes) == len(val_sizes) >= 2
+    assert calibration_sizes[0] == val_sizes[0]   # fold 1: in-sample fallback
+    for i in range(1, len(val_sizes)):
+        assert calibration_sizes[i] == sum(val_sizes[:i])
+    # last fold pools >=2 prior folds' val sets, so its calibration size must exceed
+    # (not merely equal, as same-fold reversion would give) its own val-fold size.
+    assert calibration_sizes[-1] > val_sizes[-1]
+
 
 def test_any_tree_clears_g1_reads_threshold():
     df = pd.DataFrame({"g1_edge_pp": [1.0, 2.0, 3.5]})
