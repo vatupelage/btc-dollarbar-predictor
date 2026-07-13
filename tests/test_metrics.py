@@ -1,0 +1,42 @@
+import numpy as np
+import pytest
+from src.costs import load_costs, net_trade_return
+from src.metrics import (class_diagnostics, g1_edge_pp, trade_signals,
+                         g5_expectancy, g4_stability)
+
+COSTS = load_costs()
+
+def _proba(down, flat, up):
+    return np.array([down, flat, up], dtype="float64")
+
+def test_trade_signals_thresholds():
+    proba = np.array([_proba(0.6, 0.3, 0.1),   # -> short (-1)
+                      _proba(0.1, 0.3, 0.6),   # -> long (+1)
+                      _proba(0.2, 0.6, 0.2),   # -> flat (0)
+                      _proba(0.45, 0.1, 0.45)])# both<0.5 at p*=0.5 -> flat
+    sig = trade_signals(proba, p_star=0.5)
+    assert sig.tolist() == [-1, 1, 0, 0]
+
+def test_g1_edge_vs_majority():
+    # y all flat except a few; model that's perfect beats majority by its error rate
+    y = np.array([0, 0, 0, 1, -1])
+    perfect = np.eye(3)[y + 1]                 # one-hot correct
+    edge = g1_edge_pp(y, perfect)
+    # majority (all-0) accuracy = 3/5; perfect = 5/5 -> 40pp
+    assert edge == pytest.approx(40.0, abs=1e-6)
+
+def test_g5_sign_aware_and_nonoverlap_and_insufficient():
+    # 10 long-signal rows, r alternating; h=2 -> every-2nd-bar subsample = 5 trades < 300
+    proba = np.tile(_proba(0.05, 0.15, 0.80), (10, 1))
+    r = np.array([0.01, -0.02, 0.01, -0.02, 0.01, -0.02, 0.01, -0.02, 0.01, -0.02])
+    out = g5_expectancy(proba, r, h=2, p_star=0.5, costs=COSTS, n_boot=500)
+    assert out["block"] == 2
+    assert out["n_trades"] == 5                       # non-overlap every-2nd bar
+    # mean matches hand net of the 5 subsampled long trades (rows 0,2,4,6,8 -> all r=0.01)
+    expected = net_trade_return(0.01, 2, +1, COSTS)
+    assert out["mean_net"] == pytest.approx(expected, abs=1e-12)
+    assert out["verdict"] == "insufficient_evidence"  # < 300 trades
+
+def test_g4_stability_counts_positive_folds():
+    out = g4_stability([0.001, -0.0002, 0.0003, 0.0005, -0.0001, 0.0004])
+    assert out["n_positive"] == 4 and out["n_folds"] == 6
