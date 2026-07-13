@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from src.config import load_params
-from src.evaluate import p_star_grid, evaluate_config, any_tree_clears_g1
+from src.evaluate import p_star_grid, evaluate_config, any_tree_clears_g1, select_best_pstar
 import src.evaluate as ev
 from src.dataset import fold_frames
 from src.costs import load_costs
@@ -85,3 +85,30 @@ def test_any_tree_clears_g1_reads_threshold():
     df = pd.DataFrame({"g1_edge_pp": [1.0, 2.0, 3.5]})
     assert any_tree_clears_g1(df, 3.0) is True
     assert any_tree_clears_g1(df.iloc[:2], 3.0) is False
+
+
+def test_select_best_pstar_respects_trade_floor():
+    # 0.70 has the highest mean_net but only 5 trades (below the 300 floor); the
+    # 2026-07-13 registration clarification requires selecting among eligible p*
+    # only, so 0.50 (the best mean_net among p* with n_trades >= 300) must win.
+    results = {0.34: {"n_trades": 500, "mean_net": -0.0002},
+               0.50: {"n_trades": 320, "mean_net": 0.0003},
+               0.70: {"n_trades": 5, "mean_net": 0.02}}
+    assert select_best_pstar(results, min_trades=300) == 0.50
+
+
+def test_select_best_pstar_falls_back_to_most_trades_when_none_clear_floor():
+    # No p* clears the 300 floor -> fall back to most trades; 0.50 and 0.70 tie at
+    # 120 trades, so the tie must break toward the LOWER p*.
+    results = {0.34: {"n_trades": 50, "mean_net": 0.001},
+               0.50: {"n_trades": 120, "mean_net": -0.001},
+               0.70: {"n_trades": 120, "mean_net": 0.01}}
+    assert select_best_pstar(results, min_trades=300) == 0.50
+
+
+def test_select_best_pstar_treats_nan_mean_net_as_worst():
+    # 0.50 clears the floor but has a NaN mean_net (e.g. zero traded rows some edge
+    # case); it must not beat 0.34's real positive mean_net.
+    results = {0.34: {"n_trades": 400, "mean_net": 0.0005},
+               0.50: {"n_trades": 350, "mean_net": float("nan")}}
+    assert select_best_pstar(results, min_trades=300) == 0.34

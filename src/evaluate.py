@@ -7,16 +7,32 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
 import pandas as pd
+import yaml
 from src.dataset import fold_frames
 from src.train_trees import fit_predict_tree, tree_grid
 from src.calibrate import fit_isotonic_ovr, apply_isotonic_ovr, g3_report
 from src.metrics import g1_edge_pp, g5_expectancy, g4_stability
+
+# G5 trade floor, read once from config/gates.yaml (same pattern as src/metrics.py's
+# _GATES) -- never hard-code 300. See 2026-07-13 registration clarification: p*
+# selection must respect this floor or it degenerates to picking 1-4 lucky trades.
+_MIN_TRADES = yaml.safe_load(Path("config/gates.yaml").read_text())["G5_net_expectancy"]["min_trades"]
 
 
 def p_star_grid(params: dict) -> np.ndarray:
     pol = params["modeling"]["policy"]
     step = pol["p_star_step"]
     return np.arange(pol["p_star_min"], pol["p_star_max"] + step / 2, step)
+
+
+def select_best_pstar(results: dict, min_trades: int) -> float:
+    """results: {p_star(float): g5_result_dict}. Returns the chosen p_star.
+    Max pooled mean_net among p* with n_trades >= min_trades; if none clear the
+    floor, the p* with the most trades (ties -> lower p*)."""
+    eligible = [p for p, r in results.items() if r["n_trades"] >= min_trades]
+    if eligible:
+        return max(eligible, key=lambda p: np.nan_to_num(results[p]["mean_net"], nan=-1e9))
+    return max(results, key=lambda p: (results[p]["n_trades"], -p))
 
 
 def evaluate_config(panel, params, h, feature_set, model_name, hp, weight_mode,
@@ -51,14 +67,14 @@ def evaluate_config(panel, params, h, feature_set, model_name, hp, weight_mode,
             res = g5_expectancy(cal, rec["r"], h, float(p), costs)
             per_pstar[float(p)].append(res["mean_net"])
             pooled[float(p)]["proba"].append(cal); pooled[float(p)]["r"].append(rec["r"])
-    # 3) pick best p* by pooled mean_net (validation folds only)
-    best, best_p = None, None
+    # 3) pick best p* by pooled mean_net among p* clearing the G5 trade floor
+    #    (validation folds only); see 2026-07-13 registration clarification.
+    results = {}
     for p in p_star_grid:
         pr = np.vstack(pooled[float(p)]["proba"]); rr = np.concatenate(pooled[float(p)]["r"])
-        res = g5_expectancy(pr, rr, h, float(p), costs)
-        if best is None or (np.nan_to_num(res["mean_net"], nan=-1e9) >
-                            np.nan_to_num(best["mean_net"], nan=-1e9)):
-            best, best_p = res, float(p)
+        results[float(p)] = g5_expectancy(pr, rr, h, float(p), costs)
+    best_p = select_best_pstar(results, _MIN_TRADES)
+    best = results[best_p]
     stab = g4_stability(per_pstar[best_p])
     return {"model": model_name, "feature_set": feature_set, "h": h,
             "hp": hp, "weight_mode": weight_mode, "best_p_star": best_p,
