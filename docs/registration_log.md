@@ -82,3 +82,15 @@ adds a `modeling:` block to `params.yaml` and does not touch any frozen gate or 
 **Held-out discipline (restated):** train/CV reads only `open_time < heldout.start_ms`; the held-out block is touched **exactly once**, at build step 5, only for the single pre-selected `(model, feature set, h, p*)` combination fully determined by these rules before the file is opened.
 
 **Non-goals:** no triple-barrier construction, no Track B / aggTrades, no feature additions, no held-out access before sign-off, **no gate edits of any kind.**
+
+---
+
+## 2026-07-13 — Clarification: G3 validation-fold evaluation is out-of-sample (not a gate change)
+
+Recorded at the modeling build's Checkpoint 1, before Task 6 (evaluate) is built.
+
+**Decision:** the DIAGNOSTIC validation-fold G3 calibration is evaluated **out-of-sample** — the OvR isotonic models are fit on earlier walk-forward folds' validation predictions and G3 (Brier, reliability slope) is scored on the *current* fold's validation predictions (anchored cross-fold). Fold 1 has no prior fold, so its G3 falls back to in-sample and is **visibly flagged in the report table** (not a footnote).
+
+**Why this is a clarification, not an amendment:** R3 (`modeling-registration-v1`) pins *what* G3 measures — OvR isotonic fit on validation folds, Brier ≤ 0.24, reliability slope ∈ [0.8, 1.2], traded classes only — but is **silent on the eval-split mechanics**. Fitting isotonic and scoring G3 on the *same* fold is in-sample: isotonic is flexible enough to near-perfectly calibrate the data it was fit on, so that column would read ~always-pass and carry zero information at the checkpoint where it is consulted (a self-grading exam). Choosing an out-of-sample split implements an unregistered mechanic correctly; it changes **no** registered gate value and no threshold. The **decisive** held-out G3 (final test) is out-of-sample regardless (isotonic fit on the last validation fold, applied to held-out).
+
+**No gate value changed.** G3 thresholds remain `brier_max = 0.24`, `slope_range = [0.8, 1.2]` per `config/gates.yaml`.
