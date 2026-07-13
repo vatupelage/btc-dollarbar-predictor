@@ -137,13 +137,26 @@ def run_trees(params, feature_sets=("core", "core_added")) -> pd.DataFrame:
                                 cfg["weight_mode"], psg, costs)
                 for cfg, fs, h in tasks]
     else:
+        # Use the 'spawn' start method, NOT the Linux default 'fork': importing
+        # numpy/sklearn/xgboost/lightgbm spins up BLAS/OpenMP threads in the parent,
+        # and forking a multithreaded process leaves the workers deadlocked on
+        # inherited locks (observed: a 5-worker run wedged with idle CPU and no
+        # worker processes making progress). 'spawn' starts each worker fresh.
+        # Also pin BLAS to one thread per worker so 5 workers x 16 BLAS threads
+        # don't oversubscribe 16 cores; spawned children inherit these env vars and
+        # re-import numpy with them in effect.
+        import multiprocessing as mp
+        for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+                   "NUMEXPR_NUM_THREADS"):
+            os.environ.setdefault(_v, "1")
+        ctx = mp.get_context("spawn")
+        kw = dict(max_workers=workers, mp_context=ctx,
+                  initializer=_init_worker, initargs=(params,))
         try:
-            ex = ProcessPoolExecutor(max_workers=workers, initializer=_init_worker,
-                                     initargs=(params,), max_tasks_per_child=2)
+            ex = ProcessPoolExecutor(max_tasks_per_child=2, **kw)
         except TypeError:
             # max_tasks_per_child unsupported (pre-3.11) -> omit it
-            ex = ProcessPoolExecutor(max_workers=workers, initializer=_init_worker,
-                                     initargs=(params,))
+            ex = ProcessPoolExecutor(**kw)
         with ex:
             rows = list(ex.map(_worker_evaluate, tasks))
 
