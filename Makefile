@@ -1,7 +1,7 @@
 PY=.venv/bin/python
 PYTEST=.venv/bin/pytest
 
-.PHONY: test data klines validate features all
+.PHONY: test data klines validate features baselines all
 test:
 	$(PYTEST)
 
@@ -15,5 +15,8 @@ validate:
 
 features:
 	PYTHONPATH=. $(PY) scripts/build_features_labels.py
+
+baselines:
+	PYTHONPATH=. $(PY) scripts/run_baselines.py
 
 all: test data
