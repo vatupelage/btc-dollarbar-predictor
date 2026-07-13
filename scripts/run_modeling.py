@@ -1,6 +1,12 @@
 """make modeling — trees across grid×h×feature-set on validation folds.
 Emits reports/validation_folds.md. ⏸ checkpoint 2 (tree G1) then ⏸ checkpoint 3
 (full sign-off). Held-out is NOT touched."""
+# Pin BLAS/OpenMP to 1 thread BEFORE numpy is imported (transitively via src.evaluate),
+# so the thread-pool parallelism in run_trees gets clean N-way parallelism instead of
+# N fit-threads each fanning out to 16 BLAS threads and oversubscribing the cores.
+import os
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
 import yaml
 from pathlib import Path
 from src.config import load_params

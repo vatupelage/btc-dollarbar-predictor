@@ -3,7 +3,6 @@ calibrates on each val fold, sweeps p* on val folds, aggregates G1/G3/G4/G5.
 Held-out is NEVER read here."""
 from __future__ import annotations
 import os
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -100,65 +99,37 @@ def format_hp(hp: dict) -> str:
     return s
 
 
-# --- worker-process globals for config-level parallelism (loaded once per worker
-# via _init_worker; NOT passed per-task so the (large) panel is never re-pickled). ---
-_WORKER_PANEL = None
-_WORKER_PARAMS = None
-_WORKER_COSTS = None
-_WORKER_PSG = None
-
-
-def _init_worker(params):
-    global _WORKER_PANEL, _WORKER_PARAMS, _WORKER_COSTS, _WORKER_PSG
+def run_trees(params, feature_sets=("core", "core_added")) -> pd.DataFrame:
     from src.dataset import load_panel
     from src.costs import load_costs
-    _WORKER_PARAMS = params
-    _WORKER_PANEL = load_panel(params)
-    _WORKER_COSTS = load_costs()
-    _WORKER_PSG = p_star_grid(params)
-
-
-def _worker_evaluate(task):
-    cfg, fs, h = task
-    return evaluate_config(_WORKER_PANEL, _WORKER_PARAMS, h, fs, cfg["model_name"],
-                           cfg["hp"], cfg["weight_mode"], _WORKER_PSG, _WORKER_COSTS)
-
-
-def run_trees(params, feature_sets=("core", "core_added")) -> pd.DataFrame:
     tasks = [(cfg, fs, h) for cfg in tree_grid(params) for fs in feature_sets
              for h in params["horizon_bars"]]
+    # Load the (large) panel ONCE and share it read-only across threads.
+    panel = load_panel(params); costs = load_costs(); psg = p_star_grid(params)
     workers = int(os.environ.get("MODELING_WORKERS", "4"))
 
+    def _run(task):
+        cfg, fs, h = task
+        return evaluate_config(panel, params, h, fs, cfg["model_name"], cfg["hp"],
+                               cfg["weight_mode"], psg, costs)
+
     if workers <= 1:
-        from src.dataset import load_panel
-        from src.costs import load_costs
-        panel = load_panel(params); costs = load_costs(); psg = p_star_grid(params)
-        rows = [evaluate_config(panel, params, h, fs, cfg["model_name"], cfg["hp"],
-                                cfg["weight_mode"], psg, costs)
-                for cfg, fs, h in tasks]
+        rows = [_run(t) for t in tasks]
     else:
-        # Use the 'spawn' start method, NOT the Linux default 'fork': importing
-        # numpy/sklearn/xgboost/lightgbm spins up BLAS/OpenMP threads in the parent,
-        # and forking a multithreaded process leaves the workers deadlocked on
-        # inherited locks (observed: a 5-worker run wedged with idle CPU and no
-        # worker processes making progress). 'spawn' starts each worker fresh.
-        # Also pin BLAS to one thread per worker so 5 workers x 16 BLAS threads
-        # don't oversubscribe 16 cores; spawned children inherit these env vars and
-        # re-import numpy with them in effect.
-        import multiprocessing as mp
-        for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
-                   "NUMEXPR_NUM_THREADS"):
-            os.environ.setdefault(_v, "1")
-        ctx = mp.get_context("spawn")
-        kw = dict(max_workers=workers, mp_context=ctx,
-                  initializer=_init_worker, initargs=(params,))
-        try:
-            ex = ProcessPoolExecutor(max_tasks_per_child=2, **kw)
-        except TypeError:
-            # max_tasks_per_child unsupported (pre-3.11) -> omit it
-            ex = ProcessPoolExecutor(**kw)
-        with ex:
-            rows = list(ex.map(_worker_evaluate, tasks))
+        # THREAD pool, not processes. The workload is fit-bound and RandomForest
+        # (Cython), XGBoost and LightGBM (C++) all release the GIL during fit, so
+        # threads give real parallelism while SHARING the read-only panel. This
+        # avoids the process-pool failure we hit both ways: 'fork' and 'spawn' both
+        # deadlocked against the BLAS/OpenMP threads that numpy/sklearn spawn at
+        # import (idle CPU, no workers progressing). Threads also avoid per-worker
+        # panel duplication (tight RAM). BLAS is pinned to 1 thread (set at the top
+        # of scripts/run_modeling.py, before numpy import) so N fit-threads don't
+        # oversubscribe the cores. Determinism is preserved: every model uses
+        # random_state=17 and every bootstrap its own default_rng(17); no shared
+        # mutable RNG state, and the output is re-sorted below.
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            rows = list(ex.map(_run, tasks))
 
     df = pd.DataFrame(rows)
     if len(df):
