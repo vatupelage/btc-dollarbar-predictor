@@ -44,6 +44,51 @@ def test_evaluate_config_returns_gate_fields(monkeypatch):
         assert k in rec
     assert rec["g3_insample_folds"] == [1]   # fold 1 = in-sample fallback, flagged
 
+
+def test_decisive_verdict_excludes_insample_fold1(monkeypatch):
+    # leak-fix (2026-07-14): the in-sample fallback fold (fold 1) must NOT feed the
+    # decisive G5 / G4 tally. Spy on g4_stability: with k_folds=3 it must receive
+    # exactly 2 folds (the OOS folds), never 3.
+    monkeypatch.setitem(P["splits"], "val_block_bars", 200)
+    monkeypatch.setitem(P["splits"], "k_folds", 3)
+    monkeypatch.setitem(P["heldout"], "start_ms", int(1e18))
+    seen = {}
+    orig = ev.g4_stability
+    def spy(fold_stats):
+        seen["n"] = len(fold_stats)
+        return orig(fold_stats)
+    monkeypatch.setattr(ev, "g4_stability", spy)
+    rec = evaluate_config(_tiny_panel(), P, h=1, feature_set="core",
+                          model_name="random_forest",
+                          hp={"max_depth": 3, "n_estimators": 50}, weight_mode="balanced",
+                          p_star_grid=p_star_grid(P), costs=COSTS)
+    assert seen["n"] == 2                       # 3 folds - fold 1 (in-sample) = 2 OOS
+    assert rec["n_informative_folds"] <= 2      # tally spans OOS folds only
+
+
+def test_shuffled_label_null_does_not_pass_g5(monkeypatch):
+    # leak-audit #6 (2026-07-14): when labels/returns are independent of the
+    # features (a permutation null), no honest edge exists, so the config must NOT
+    # pass G5 after costs. A future feature leak would break this.
+    monkeypatch.setitem(P["splits"], "val_block_bars", 400)
+    monkeypatch.setitem(P["splits"], "k_folds", 3)
+    monkeypatch.setitem(P["heldout"], "start_ms", int(1e18))
+    rng = np.random.default_rng(0)
+    n = 4000
+    df = {"open_time": np.arange(n, dtype="int64") * 900_000}
+    for c in P["modeling"]["feature_sets"]["core"]:
+        df[c] = rng.normal(0, 1, n)
+    r = rng.normal(0, 0.005, n)                 # returns independent of the features
+    theta = 0.0022
+    lab = np.where(r > theta, 1, np.where(r < -theta, -1, 0)).astype("float64")
+    for h in P["horizon_bars"]:
+        df[f"label_h{h}"] = lab; df[f"r_h{h}"] = r
+    rec = evaluate_config(pd.DataFrame(df), P, h=1, feature_set="core",
+                          model_name="random_forest",
+                          hp={"max_depth": 3, "n_estimators": 50}, weight_mode="balanced",
+                          p_star_grid=p_star_grid(P), costs=COSTS)
+    assert rec["g5_verdict"] != "pass"
+
 def test_calibration_pools_earlier_folds_out_of_sample(monkeypatch):
     # Regression guard for the 2026-07-13 registration clarification: fold f>1 must
     # calibrate on POOLED folds 1..f-1 (out-of-sample), never on its own val fold.

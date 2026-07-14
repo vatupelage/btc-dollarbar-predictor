@@ -96,9 +96,16 @@ def g5_expectancy(proba, r, h, p_star, costs, seed=17, n_boot=2000, ci=0.95) -> 
             "ci_high": ci_high, "block": h, "verdict": verdict}
 
 
-def g4_stability(fold_mean_nets) -> dict:
+def g4_stability(fold_stats) -> dict:
+    """fold_stats: list of (mean_net, n_trades) per OUT-OF-SAMPLE fold (the
+    in-sample fallback fold is excluded upstream — 2026-07-14 leak-fix). A fold
+    is 'informative' iff n_trades >= min_trades_per_fold (the 30-trade floor
+    harmonized from the G4 regime clause, 2026-07-14); an uninformative fold is
+    neither positive nor negative and cannot count toward the positive tally."""
     g4 = _GATES["G4_stability"]
-    arr = np.asarray(fold_mean_nets, dtype="float64")
-    n_pos = int((arr > 0).sum())
-    return {"n_positive": n_pos, "n_folds": len(arr),
+    floor = g4.get("min_trades_per_fold", 0)
+    informative = [mn for (mn, nt) in fold_stats if nt >= floor]
+    n_pos = int(sum(1 for mn in informative if mn > 0))
+    return {"n_positive": n_pos, "n_informative": len(informative),
+            "n_folds": len(fold_stats),
             "pass_folds": n_pos >= g4["min_folds_positive"]}

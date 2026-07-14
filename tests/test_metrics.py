@@ -50,9 +50,23 @@ def test_g5_expectancy_n_boot_zero_skips_bootstrap():
     assert np.isnan(fast["ci_low"]) and np.isnan(fast["ci_high"])
 
 
-def test_g4_stability_counts_positive_folds():
-    out = g4_stability([0.001, -0.0002, 0.0003, 0.0005, -0.0001, 0.0004])
-    assert out["n_positive"] == 4 and out["n_folds"] == 6
+def test_g4_stability_trade_floor_excludes_uninformative_folds():
+    # (mean_net, n_trades); the 30-trade floor (2026-07-14 harmonization) makes
+    # folds with <30 trades uninformative -> they cannot count as positive.
+    out = g4_stability([(0.001, 100), (-0.0002, 80), (0.0003, 50),
+                        (0.0005, 5), (0.0004, 2)])   # last two <30 = uninformative
+    assert out["n_informative"] == 3          # folds with >=30 trades
+    assert out["n_positive"] == 2             # positive AND informative: folds 1, 3
+    assert out["n_folds"] == 5
+    assert out["pass_folds"] is False         # 2 < min_folds_positive (5)
+
+
+def test_g4_stability_passes_only_with_five_informative_positive_folds():
+    out = g4_stability([(0.001, 60)] * 5)
+    assert out["n_positive"] == 5 and out["pass_folds"] is True
+    # a positive-but-thin fold does not rescue the tally
+    thin = g4_stability([(0.001, 60)] * 4 + [(0.05, 10)])
+    assert thin["n_positive"] == 4 and thin["pass_folds"] is False
 
 def test_block_bootstrap_ci_circular_wraparound():
     rng = np.random.default_rng(0)

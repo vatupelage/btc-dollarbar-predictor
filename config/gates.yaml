@@ -22,9 +22,10 @@ G3_calibration:
   slope_range: [0.8, 1.2]
 
 G4_stability:
-  rule: "positive net edge in >= 5 of 6 walk-forward folds AND positive edge in at least one non-trending (range/chop) regime"
+  rule: "positive net edge in >= 5 informative out-of-sample folds (each >= min_trades_per_fold trades; the in-sample fallback fold is excluded per the 2026-07-14 leak-fix) AND positive edge in at least one non-trending (range/chop) regime"
   min_folds_positive: 5
   n_folds: 6
+  min_trades_per_fold: 30    # harmonized from the G4 regime-clause floor (2026-07-14); <30 trades = uninformative, cannot count
   require_nontrending_regime: true
 
 G5_net_expectancy:   # DECISIVE

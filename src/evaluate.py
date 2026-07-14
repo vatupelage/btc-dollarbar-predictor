@@ -48,7 +48,7 @@ def evaluate_config(panel, params, h, feature_set, model_name, hp, weight_mode,
     #    clarification): fold f calibrated on folds 1..f-1 pooled val; fold 1 has no
     #    prior fold -> in-sample fallback, recorded so the report flags it visibly.
     g1s, g3_pass, fold_counts, g3_insample_folds = [], [], [], []
-    per_pstar = {float(p): [] for p in p_star_grid}          # per-fold mean_net at each p*
+    per_pstar = {float(p): [] for p in p_star_grid}          # per-fold (mean_net, n_trades), OOS folds
     pooled = {float(p): {"proba": [], "r": []} for p in p_star_grid}
     for i, rec in enumerate(raw):
         if i == 0:
@@ -62,12 +62,21 @@ def evaluate_config(panel, params, h, feature_set, model_name, hp, weight_mode,
         g1s.append(g1_edge_pp(rec["y"], cal))
         g3_pass.append(g3_report(iso, rec["proba"], rec["y"])["pass_g3"])
         fold_counts.append({"fold": rec["fold"], "h": h, "n_val": rec["n_val"]})
+        # 2026-07-14 leak-fix: the in-sample fallback fold (i==0) is EXCLUDED from
+        # the decisive G5 pooling, its 300-trade floor, the p*-selection, and the
+        # G4 fold tally. Its own calibrated trades are an in-sample-calibration
+        # artifact (de-calibration probe: +1.80e-3 in-sample vs -5.36e-4 raw).
+        # It stays a flagged diagnostic (g1s/g3/fold_counts above) and remains
+        # valid OOS calibration-training data for later folds (raw[j], j<i).
+        if i == 0:
+            continue
         for p in p_star_grid:
             res = g5_expectancy(cal, rec["r"], h, float(p), costs, n_boot=0)
-            per_pstar[float(p)].append(res["mean_net"])
+            per_pstar[float(p)].append((res["mean_net"], res["n_trades"]))
             pooled[float(p)]["proba"].append(cal); pooled[float(p)]["r"].append(rec["r"])
     # 3) pick best p* by pooled mean_net among p* clearing the G5 trade floor
-    #    (validation folds only); see 2026-07-13 registration clarification.
+    #    (OUT-OF-SAMPLE folds only -- fold 1 excluded per the 2026-07-14 leak-fix;
+    #    see also the 2026-07-13 registration clarification).
     # Sweep runs WITHOUT bootstrap (n_boot=0): p*-selection only needs mean_net/
     # n_trades, so the 2000-sample block-bootstrap CI -- discarded for every
     # non-selected p* -- is skipped here and computed once below, only for the
@@ -87,7 +96,9 @@ def evaluate_config(panel, params, h, feature_set, model_name, hp, weight_mode,
             "g3_insample_folds": g3_insample_folds,
             "g5_verdict": best["verdict"], "g5_mean_net": best["mean_net"],
             "g5_ci_low": best["ci_low"], "g5_n_trades": best["n_trades"],
-            "n_positive_folds": stab["n_positive"], "fold_counts": fold_counts}
+            "n_positive_folds": stab["n_positive"],
+            "n_informative_folds": stab["n_informative"],
+            "pass_g4_folds": bool(stab["pass_folds"]), "fold_counts": fold_counts}
 
 
 def format_hp(hp: dict) -> str:
@@ -173,15 +184,23 @@ def write_validation_report(df: pd.DataFrame, path="reports/validation_folds.md"
              "drift lens: where the majority baseline is drift-weakened (see "
              "per-(fold,h) class balance in reports/baselines_report.md), a G1 pass "
              "leans harder on G4.", "",
-             "| model | feat | h | weight | hp | best p* | G1 pp | G3 | G3 in-sample folds | G5 verdict | mean net | CI low | trades | +folds |",
-             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+             "**2026-07-14 leak-fix:** the in-sample fallback fold (fold 1) is "
+             "EXCLUDED from the decisive G5 (expectancy, CI, 300-trade floor) and "
+             "the G4 fold tally; it remains a flagged G3 diagnostic and OOS "
+             "calibration-training data. G4 folds are the OOS folds only; a fold "
+             "with <30 trades is uninformative and cannot count (30-floor "
+             "harmonized from the regime clause). 'trades' and '+folds' are "
+             "OOS-only. G4 needs >=5 informative positive folds.", "",
+             "| model | feat | h | weight | hp | best p* | G1 pp | G3 | G3 in-sample folds | G5 verdict | mean net | CI low | OOS trades | +folds | inf | G4 |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for _, r in df.iterrows():
         insample = ",".join(str(f) for f in r.g3_insample_folds)
         lines.append(f"| {r.model} | {r.feature_set} | {int(r.h)} | {r.weight_mode} "
                      f"| {format_hp(r.hp)} | {r.best_p_star:.2f} "
                      f"| {r.g1_edge_pp:+.2f} | {'Y' if r.pass_g3 else 'N'} | {insample} "
                      f"| {r.g5_verdict} | {r.g5_mean_net:+.2e} | {r.g5_ci_low:+.2e} "
-                     f"| {int(r.g5_n_trades)} | {int(r.n_positive_folds)} |")
+                     f"| {int(r.g5_n_trades)} | {int(r.n_positive_folds)} "
+                     f"| {int(r.n_informative_folds)} | {'Y' if r.pass_g4_folds else 'N'} |")
     lines += ["", "## Per-(feature_set, h) validation fold counts", ""]
     lines += _fold_counts_table(df)
     out.write_text("\n".join(lines))

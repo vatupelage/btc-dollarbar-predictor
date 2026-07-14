@@ -49,6 +49,20 @@ def test_walk_forward_matches_registered_tiling():
     assert folds[0][1].min() == 27_759            # seed = 194289 - 6*27755
     assert folds[-1][1].max() == 194_288          # last val bar = last developable
 
+def test_no_train_label_overlaps_val_at_horizon():
+    # leak-audit #1 (2026-07-14): a train bar at index j carries a label built from
+    # close[j+h]; for zero look-ahead, (max train idx)+h must stay strictly below
+    # the first val idx of every fold. Assert on the real registered tiling for the
+    # horizons where the edge was claimed to live (h=8, h=16).
+    ot = _ot(194_289 + 10)
+    hb = 194_289 * STEP
+    folds = walk_forward_folds(ot, hb, k_folds=6, val_block_bars=27755,
+                               purge_bars=16, embargo_bars=48)
+    for h in (8, 16):
+        for tr, va in folds:
+            assert tr.max() + h < va.min(), f"h={h}: train label reaches val block"
+
+
 def test_write_fold_boundaries_emits_literal_timestamps(tmp_path):
     ot = _ot(1000)
     hb = 700 * STEP                               # 700 developable bars
