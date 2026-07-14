@@ -104,3 +104,28 @@ Recorded during the modeling build, before the full tree grid is run. Prompted b
 **Decision:** on the validation folds, the trading threshold `p*` is selected as the value that **maximizes pooled net expectancy (mean_net) among the p* whose pooled ±1-trade count is ≥ the G5 minimum (`min_trades = 300`)**. If **no** p* in the grid clears the trade floor, the config is `insufficient_evidence` and the reported operating point is the p* with the **most trades** (most evidence; ties broken toward the lower p*) — never a cherry-picked low-volume point.
 
 **Why:** R4 (`modeling-registration-v1`) registers *how p\* is swept* (`[0.34, 0.80]` step `0.02` on validation folds) but **not the selection objective**. A naive max-mean_net selector with no trade floor climbs to the top of the p*/volume curve where 1–4 lucky trades produce a spuriously large mean — a pure selection artifact. Constraining selection to operating points the verdict can actually evaluate (≥ 300 trades) removes the artifact and surfaces the honest fail/insufficient result. Selecting on the **point estimate** (mean_net) — not on the block-bootstrap CI lower bound that G5's decisive condition tests — deliberately keeps the selector and the verdict statistic **separate**, so the CI remains an independent test the selected operating point must survive (avoids the "chosen to pass the gate" critique). This changes **no** registered gate value; `min_trades = 300` and the CI floor `-0.00055` are unchanged, read from `config/gates.yaml`.
+
+---
+
+## 2026-07-14 — Checkpoint-2 rulings: G4 regime clause, held-out selector, LSTM deviation, and the post-audit decision rule
+
+Recorded at modeling Checkpoint 2 — **after** the validation grid ran (600 tree configs) but **before** the G4 non-trending-regime clause is computed, before the six-check leakage audit, and before any held-out access. The grid surfaced a subset of h=8/16 configs passing G5-clean (CI-low > 0) and the G4 fold-clause (≥5/6 folds). Two registered items were found under-specified/unbuilt at C2 and are pinned here so nothing downstream is a judgment call:
+- G4's second clause (non-trending-regime edge) was implemented **nowhere** in code — `g4_stability` computed only the fold count. G4 was therefore *un-certifiable*, not failing.
+- The rule reducing 600 configs to the single held-out config was under-specified.
+
+**Ruling 1 — G4 non-trending-regime clause = the registered calendar map (not ADX).** Non-trending regimes are the pre-registered named calendar windows from the master registration: the **2022** (bear/deleveraging) and **2023** (recovery/chop) windows, taken as date literals:
+
+> non-trending = bar `open_time` ∈ [2022-01-01, 2024-01-01) UTC = `[1640995200000, 1704067200000)` ms (the contiguous 2022 ∪ 2023 span).
+
+The clause passes for a config iff its pooled validation trades — the *same* non-overlap-subsampled (±1)-class trades G5 scored, at that config's selected `p*` — whose bar `open_time` falls in that span have **mean_net > 0** across **≥ 30** such trades. Fewer than 30 → *insufficient evidence* → clause **NOT clear** (counts as G4 not passing, never as pass). Rationale: the calendar map predates every result and every downloaded bar (maximally results-blind), whereas an ADX(lookback, cutoff) definition would be chosen *today* with survivor tables already on screen. ADX-style regime tagging is licensed as a future ablation, not this cycle's gate.
+
+**Ruling 2 — held-out config selector: filter by all validation gates, then rank by mean_net.** Among configs passing **G1 ∧ G3 ∧ G4 (both clauses) ∧ G5-clean** on validation, select **max pooled `mean_net`**; ties → longer `h` → more trades. Ranking is on the **point estimate (mean_net)**, mirroring the registered p\*-selector precedent (2026-07-13 clarification): select on the point estimate, keep the block-bootstrap CI as the independent test the selection must then survive. It also minimizes selecting-with-the-answer-visible — the C2 survivor table exposed the CI-low ordering of survivors but *not* their mean_net ordering, so ranking by mean_net is the one rule whose winner is not currently on screen.
+
+**Ruling 3 — LSTM not trained this cycle (logged deviation from R1).** R1 (`modeling-registration-v1`) registered a conditional LSTM in the model set; Checkpoint 2 reserved the training decision. Training it now — after the survivor table exists — would expand the selection surface post-hoc with ~200 configs drawn *after* results were seen. **LSTM is not trained this cycle by the checkpoint-2 ruling**; this limits the selection surface and preserves selector integrity. It remains available for a future registered cycle.
+
+**Post-audit decision rule (pinned before the audit runs):**
+1. Leakage audit clean **AND** the selected config clears G4 (both clauses) → **one** held-out touch, on the single config the selector (Ruling 2) picks, at its validation-selected `p*`.
+2. Leakage audit finds a leak → **fix, re-run the full grid, all conclusions reset** — no held-out touch on leaked results.
+3. Audit clean **but** no config clears G4 (both clauses) → **KILL memo on validation evidence; held-out stays sealed** for a future cycle.
+
+**No gate value changed.** G1 (≥3pp), G3 (Brier ≤ 0.24, slope ∈ [0.8, 1.2]), G4 (`min_folds_positive = 5`, non-trending regime required), G5 (mean_net > 0, CI-low > −0.00055, ≥ 300 trades) remain exactly as in `config/gates.yaml`. Rulings 1–2 implement previously-unregistered *mechanics* (the regime literal window + trade floor; the config-ranking statistic); Ruling 3 is a logged deviation. Sequencing: this commit → build + run the G4 regime clause on the survivors → six-check leakage audit → apply the post-audit rule.
