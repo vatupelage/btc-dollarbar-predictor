@@ -2,608 +2,610 @@
 
 G5 decisive. G1/G4 are gates; G3 calibration is scored **out-of-sample** (anchored cross-fold; fold 1 = in-sample fallback, flagged in its own column). Per-(feature_set, h) fold counts are in the table below ('Per-(feature_set, h) validation fold counts'), not per model/hp row (fold_counts depends only on feature_set+h); fold-6 long-h counts are reduced by the label-seam fix (visible, not silent). Read G1 through the drift lens: where the majority baseline is drift-weakened (see per-(fold,h) class balance in reports/baselines_report.md), a G1 pass leans harder on G4.
 
-| model | feat | h | weight | hp | best p* | G1 pp | G3 | G3 in-sample folds | G5 verdict | mean net | CI low | trades | +folds |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| lightgbm | core | 1 | balanced | d3|n200|lr0.05 | 0.38 | -3.18 | Y | 1 | fail | -2.43e-04 | -6.06e-04 | 2035 | 3 |
-| lightgbm | core | 1 | balanced | d3|n200|lr0.1 | 0.40 | -3.43 | Y | 1 | fail | +9.91e-05 | -7.49e-04 | 431 | 3 |
-| lightgbm | core | 1 | balanced | d3|n500|lr0.05 | 0.42 | -3.41 | Y | 1 | fail | +1.14e-04 | -5.79e-04 | 645 | 4 |
-| lightgbm | core | 1 | balanced | d3|n500|lr0.1 | 0.38 | -3.66 | Y | 1 | fail | -2.40e-04 | -8.57e-04 | 952 | 5 |
-| lightgbm | core | 1 | balanced | d5|n200|lr0.05 | 0.42 | -3.41 | Y | 1 | pass | +4.11e-04 | -5.07e-04 | 502 | 4 |
-| lightgbm | core | 1 | balanced | d5|n200|lr0.1 | 0.44 | -3.37 | Y | 1 | pass | +7.26e-04 | -2.12e-04 | 378 | 4 |
-| lightgbm | core | 1 | balanced | d5|n500|lr0.05 | 0.40 | -3.34 | Y | 1 | pass | +6.89e-04 | -4.31e-05 | 584 | 4 |
-| lightgbm | core | 1 | balanced | d5|n500|lr0.1 | 0.40 | -3.33 | Y | 1 | fail | +2.45e-04 | -5.59e-04 | 527 | 3 |
-| lightgbm | core | 1 | balanced | d7|n200|lr0.05 | 0.42 | -3.41 | Y | 1 | fail | +1.99e-04 | -5.71e-04 | 665 | 4 |
-| lightgbm | core | 1 | balanced | d7|n200|lr0.1 | 0.40 | -3.40 | Y | 1 | pass | +3.42e-04 | -3.30e-04 | 759 | 2 |
-| lightgbm | core | 1 | balanced | d7|n500|lr0.05 | 0.40 | -3.41 | Y | 1 | pass | +5.19e-04 | -4.14e-04 | 413 | 4 |
-| lightgbm | core | 1 | balanced | d7|n500|lr0.1 | 0.40 | -3.14 | Y | 1 | pass | +1.55e-05 | -5.50e-04 | 993 | 2 |
-| lightgbm | core | 1 | none | d3|n200|lr0.05 | 0.44 | +0.65 | Y | 1 | fail | +1.09e-04 | -7.57e-04 | 892 | 4 |
-| lightgbm | core | 1 | none | d3|n200|lr0.1 | 0.42 | +0.57 | Y | 1 | fail | -3.66e-04 | -9.28e-04 | 1662 | 3 |
-| lightgbm | core | 1 | none | d3|n500|lr0.05 | 0.42 | +0.55 | Y | 1 | pass | +2.04e-03 | +4.55e-04 | 308 | 5 |
-| lightgbm | core | 1 | none | d3|n500|lr0.1 | 0.42 | +0.48 | Y | 1 | pass | +8.43e-04 | -1.69e-04 | 580 | 5 |
-| lightgbm | core | 1 | none | d5|n200|lr0.05 | 0.46 | +0.60 | Y | 1 | pass | +1.07e-03 | -2.33e-04 | 382 | 6 |
-| lightgbm | core | 1 | none | d5|n200|lr0.1 | 0.44 | +0.47 | Y | 1 | pass | +9.29e-04 | -2.26e-04 | 371 | 5 |
-| lightgbm | core | 1 | none | d5|n500|lr0.05 | 0.40 | +0.45 | Y | 1 | fail | -4.17e-04 | -8.41e-04 | 2196 | 2 |
-| lightgbm | core | 1 | none | d5|n500|lr0.1 | 0.42 | +0.34 | Y | 1 | pass | +1.19e-03 | +1.10e-04 | 413 | 5 |
-| lightgbm | core | 1 | none | d7|n200|lr0.05 | 0.46 | +0.57 | Y | 1 | pass | +9.37e-04 | -3.09e-04 | 395 | 4 |
-| lightgbm | core | 1 | none | d7|n200|lr0.1 | 0.40 | +0.45 | Y | 1 | pass | +1.31e-04 | -5.37e-04 | 1057 | 4 |
-| lightgbm | core | 1 | none | d7|n500|lr0.05 | 0.42 | +0.41 | Y | 1 | fail | +1.84e-04 | -9.52e-04 | 443 | 4 |
-| lightgbm | core | 1 | none | d7|n500|lr0.1 | 0.40 | +0.22 | Y | 1 | fail | +4.62e-04 | -5.53e-04 | 383 | 5 |
-| lightgbm | core | 2 | balanced | d3|n200|lr0.05 | 0.44 | -1.22 | Y | 1 | pass | +1.72e-04 | -5.40e-04 | 1365 | 5 |
-| lightgbm | core | 2 | balanced | d3|n200|lr0.1 | 0.46 | -1.36 | Y | 1 | pass | +6.10e-04 | -4.92e-04 | 596 | 3 |
-| lightgbm | core | 2 | balanced | d3|n500|lr0.05 | 0.46 | -1.45 | Y | 1 | pass | +6.89e-04 | -1.54e-04 | 915 | 4 |
-| lightgbm | core | 2 | balanced | d3|n500|lr0.1 | 0.42 | -1.49 | Y | 1 | fail | +1.35e-04 | -5.61e-04 | 1308 | 3 |
-| lightgbm | core | 2 | balanced | d5|n200|lr0.05 | 0.46 | -1.27 | Y | 1 | fail | +9.74e-05 | -9.14e-04 | 781 | 2 |
-| lightgbm | core | 2 | balanced | d5|n200|lr0.1 | 0.44 | -1.54 | Y | 1 | fail | +2.58e-05 | -6.99e-04 | 975 | 3 |
-| lightgbm | core | 2 | balanced | d5|n500|lr0.05 | 0.46 | -1.48 | Y | 1 | pass | +3.46e-04 | -4.70e-04 | 823 | 3 |
-| lightgbm | core | 2 | balanced | d5|n500|lr0.1 | 0.42 | -1.66 | Y | 1 | fail | -2.23e-04 | -7.60e-04 | 1391 | 0 |
-| lightgbm | core | 2 | balanced | d7|n200|lr0.05 | 0.46 | -1.42 | Y | 1 | pass | +1.89e-03 | +4.67e-04 | 319 | 1 |
-| lightgbm | core | 2 | balanced | d7|n200|lr0.1 | 0.46 | -1.64 | Y | 1 | pass | +1.16e-03 | -2.39e-04 | 303 | 3 |
-| lightgbm | core | 2 | balanced | d7|n500|lr0.05 | 0.44 | -1.54 | Y | 1 | pass | +7.43e-04 | -2.06e-04 | 677 | 4 |
-| lightgbm | core | 2 | balanced | d7|n500|lr0.1 | 0.46 | -1.75 | Y | 1 | fail | +4.16e-04 | -1.10e-03 | 304 | 4 |
-| lightgbm | core | 2 | none | d3|n200|lr0.05 | 0.48 | +1.59 | Y | 1 | fail | +8.88e-04 | -6.20e-04 | 519 | 5 |
-| lightgbm | core | 2 | none | d3|n200|lr0.1 | 0.46 | +1.52 | Y | 1 | pass | +1.39e-03 | +1.51e-04 | 602 | 4 |
-| lightgbm | core | 2 | none | d3|n500|lr0.05 | 0.48 | +1.48 | Y | 1 | pass | +1.13e-03 | -1.37e-04 | 537 | 3 |
-| lightgbm | core | 2 | none | d3|n500|lr0.1 | 0.46 | +1.38 | Y | 1 | fail | +9.82e-04 | -5.83e-04 | 401 | 3 |
-| lightgbm | core | 2 | none | d5|n200|lr0.05 | 0.46 | +1.46 | Y | 1 | pass | +5.08e-04 | -3.74e-04 | 1010 | 5 |
-| lightgbm | core | 2 | none | d5|n200|lr0.1 | 0.42 | +1.32 | Y | 1 | fail | -1.17e-04 | -7.10e-04 | 1730 | 2 |
-| lightgbm | core | 2 | none | d5|n500|lr0.05 | 0.48 | +1.31 | Y | 1 | pass | +1.54e-03 | -1.74e-04 | 316 | 2 |
-| lightgbm | core | 2 | none | d5|n500|lr0.1 | 0.44 | +1.08 | Y | 1 | fail | -4.37e-04 | -1.18e-03 | 1073 | 3 |
-| lightgbm | core | 2 | none | d7|n200|lr0.05 | 0.50 | +1.41 | Y | 1 | fail | +8.95e-04 | -8.48e-04 | 375 | 3 |
-| lightgbm | core | 2 | none | d7|n200|lr0.1 | 0.44 | +1.25 | Y | 1 | fail | -2.24e-04 | -9.44e-04 | 1184 | 1 |
-| lightgbm | core | 2 | none | d7|n500|lr0.05 | 0.44 | +1.20 | Y | 1 | fail | +4.04e-05 | -6.65e-04 | 1242 | 3 |
-| lightgbm | core | 2 | none | d7|n500|lr0.1 | 0.46 | +1.00 | Y | 1 | pass | +5.68e-04 | -5.24e-04 | 545 | 3 |
-| lightgbm | core | 4 | balanced | d3|n200|lr0.05 | 0.46 | +1.18 | Y | 1 | pass | +9.77e-04 | -1.80e-04 | 837 | 5 |
-| lightgbm | core | 4 | balanced | d3|n200|lr0.1 | 0.44 | +1.12 | Y | 1 | pass | +7.64e-04 | -1.43e-04 | 1191 | 5 |
-| lightgbm | core | 4 | balanced | d3|n500|lr0.05 | 0.46 | +1.06 | Y | 1 | pass | +9.66e-04 | -1.06e-04 | 752 | 3 |
-| lightgbm | core | 4 | balanced | d3|n500|lr0.1 | 0.44 | +0.81 | Y | 1 | fail | -5.79e-05 | -9.85e-04 | 1105 | 3 |
-| lightgbm | core | 4 | balanced | d5|n200|lr0.05 | 0.50 | +0.96 | Y | 1 | pass | +1.22e-03 | -3.19e-04 | 385 | 3 |
-| lightgbm | core | 4 | balanced | d5|n200|lr0.1 | 0.50 | +0.75 | Y | 1 | pass | +1.22e-03 | -4.25e-04 | 345 | 4 |
-| lightgbm | core | 4 | balanced | d5|n500|lr0.05 | 0.46 | +0.78 | Y | 1 | fail | +1.24e-03 | -1.01e-03 | 305 | 3 |
-| lightgbm | core | 4 | balanced | d5|n500|lr0.1 | 0.42 | +0.42 | Y | 1 | pass | +5.64e-04 | -2.18e-04 | 1126 | 5 |
-| lightgbm | core | 4 | balanced | d7|n200|lr0.05 | 0.44 | +0.91 | Y | 1 | pass | +5.28e-04 | -3.87e-04 | 1008 | 3 |
-| lightgbm | core | 4 | balanced | d7|n200|lr0.1 | 0.48 | +0.66 | Y | 1 | fail | +3.00e-04 | -1.23e-03 | 452 | 3 |
-| lightgbm | core | 4 | balanced | d7|n500|lr0.05 | 0.44 | +0.63 | Y | 1 | fail | +6.23e-04 | -6.63e-04 | 615 | 4 |
-| lightgbm | core | 4 | balanced | d7|n500|lr0.1 | 0.40 | +0.31 | Y | 1 | pass | +2.86e-04 | -3.92e-04 | 1317 | 4 |
-| lightgbm | core | 4 | none | d3|n200|lr0.05 | 0.46 | +2.09 | Y | 1 | fail | +1.42e-04 | -7.67e-04 | 1014 | 4 |
-| lightgbm | core | 4 | none | d3|n200|lr0.1 | 0.48 | +1.93 | Y | 1 | pass | +8.00e-04 | -3.52e-04 | 683 | 5 |
-| lightgbm | core | 4 | none | d3|n500|lr0.05 | 0.46 | +1.86 | Y | 1 | pass | +8.33e-04 | -1.73e-04 | 939 | 5 |
-| lightgbm | core | 4 | none | d3|n500|lr0.1 | 0.48 | +1.78 | Y | 1 | pass | +9.79e-04 | -3.79e-04 | 479 | 4 |
-| lightgbm | core | 4 | none | d5|n200|lr0.05 | 0.44 | +1.88 | Y | 1 | pass | +6.23e-04 | -2.40e-04 | 1248 | 2 |
-| lightgbm | core | 4 | none | d5|n200|lr0.1 | 0.46 | +1.72 | Y | 1 | fail | +6.90e-05 | -1.36e-03 | 524 | 4 |
-| lightgbm | core | 4 | none | d5|n500|lr0.05 | 0.48 | +1.72 | Y | 1 | fail | +5.58e-04 | -9.95e-04 | 436 | 3 |
-| lightgbm | core | 4 | none | d5|n500|lr0.1 | 0.46 | +1.38 | Y | 1 | pass | +1.53e-03 | -4.62e-04 | 307 | 3 |
-| lightgbm | core | 4 | none | d7|n200|lr0.05 | 0.48 | +1.89 | Y | 1 | fail | +1.13e-03 | -5.67e-04 | 394 | 4 |
-| lightgbm | core | 4 | none | d7|n200|lr0.1 | 0.48 | +1.64 | Y | 1 | fail | +1.29e-03 | -8.12e-04 | 325 | 5 |
-| lightgbm | core | 4 | none | d7|n500|lr0.05 | 0.48 | +1.61 | Y | 1 | pass | +1.63e-03 | -3.86e-04 | 316 | 2 |
-| lightgbm | core | 4 | none | d7|n500|lr0.1 | 0.42 | +1.22 | Y | 1 | pass | +1.23e-03 | +2.40e-04 | 805 | 3 |
-| lightgbm | core | 8 | balanced | d3|n200|lr0.05 | 0.44 | +3.43 | Y | 1 | fail | -4.59e-04 | -1.01e-03 | 2541 | 2 |
-| lightgbm | core | 8 | balanced | d3|n200|lr0.1 | 0.48 | +3.36 | Y | 1 | fail | +9.93e-04 | -9.44e-04 | 453 | 4 |
-| lightgbm | core | 8 | balanced | d3|n500|lr0.05 | 0.48 | +3.38 | Y | 1 | fail | +4.21e-04 | -1.26e-03 | 511 | 6 |
-| lightgbm | core | 8 | balanced | d3|n500|lr0.1 | 0.48 | +3.15 | N | 1 | fail | +1.12e-03 | -8.74e-04 | 326 | 5 |
-| lightgbm | core | 8 | balanced | d5|n200|lr0.05 | 0.46 | +3.28 | Y | 1 | fail | +4.74e-04 | -7.28e-04 | 934 | 4 |
-| lightgbm | core | 8 | balanced | d5|n200|lr0.1 | 0.48 | +3.10 | Y | 1 | fail | +6.70e-04 | -1.22e-03 | 354 | 5 |
-| lightgbm | core | 8 | balanced | d5|n500|lr0.05 | 0.46 | +3.13 | Y | 1 | pass | +7.50e-04 | -4.20e-04 | 731 | 4 |
-| lightgbm | core | 8 | balanced | d5|n500|lr0.1 | 0.46 | +2.79 | Y | 1 | fail | +8.31e-05 | -1.04e-03 | 698 | 4 |
-| lightgbm | core | 8 | balanced | d7|n200|lr0.05 | 0.46 | +3.35 | Y | 1 | fail | +4.24e-04 | -6.01e-04 | 1100 | 4 |
-| lightgbm | core | 8 | balanced | d7|n200|lr0.1 | 0.48 | +3.19 | Y | 1 | fail | -1.55e-04 | -2.14e-03 | 341 | 3 |
-| lightgbm | core | 8 | balanced | d7|n500|lr0.05 | 0.46 | +3.01 | Y | 1 | fail | -5.36e-04 | -1.76e-03 | 907 | 2 |
-| lightgbm | core | 8 | balanced | d7|n500|lr0.1 | 0.44 | +2.78 | Y | 1 | fail | +2.34e-04 | -6.47e-04 | 1291 | 2 |
-| lightgbm | core | 8 | none | d3|n200|lr0.05 | 0.48 | +3.32 | N | 1 | pass | +1.03e-03 | -1.60e-04 | 816 | 5 |
-| lightgbm | core | 8 | none | d3|n200|lr0.1 | 0.48 | +3.17 | N | 1 | fail | +6.20e-04 | -9.78e-04 | 606 | 4 |
-| lightgbm | core | 8 | none | d3|n500|lr0.05 | 0.48 | +3.23 | N | 1 | fail | +5.75e-05 | -1.67e-03 | 529 | 4 |
-| lightgbm | core | 8 | none | d3|n500|lr0.1 | 0.44 | +3.07 | N | 1 | fail | -3.18e-05 | -6.43e-04 | 1832 | 3 |
-| lightgbm | core | 8 | none | d5|n200|lr0.05 | 0.48 | +3.17 | N | 1 | pass | +3.10e-03 | +7.77e-04 | 306 | 4 |
-| lightgbm | core | 8 | none | d5|n200|lr0.1 | 0.48 | +2.94 | N | 1 | fail | +5.19e-04 | -1.27e-03 | 518 | 3 |
-| lightgbm | core | 8 | none | d5|n500|lr0.05 | 0.48 | +2.84 | N | 1 | pass | +2.23e-03 | +2.30e-04 | 325 | 3 |
-| lightgbm | core | 8 | none | d5|n500|lr0.1 | 0.46 | +2.49 | Y | 1 | pass | +1.47e-03 | +1.04e-04 | 592 | 2 |
-| lightgbm | core | 8 | none | d7|n200|lr0.05 | 0.48 | +3.14 | N | 1 | fail | +8.89e-04 | -8.22e-04 | 468 | 3 |
-| lightgbm | core | 8 | none | d7|n200|lr0.1 | 0.48 | +2.92 | N | 1 | fail | +7.91e-04 | -7.45e-04 | 460 | 5 |
-| lightgbm | core | 8 | none | d7|n500|lr0.05 | 0.46 | +2.81 | N | 1 | fail | +6.53e-04 | -7.66e-04 | 608 | 3 |
-| lightgbm | core | 8 | none | d7|n500|lr0.1 | 0.46 | +2.41 | Y | 1 | fail | +3.20e-04 | -1.26e-03 | 400 | 3 |
-| lightgbm | core | 16 | balanced | d3|n200|lr0.05 | 0.50 | +3.03 | N | 1 | pass | +2.54e-03 | +5.66e-04 | 401 | 4 |
-| lightgbm | core | 16 | balanced | d3|n200|lr0.1 | 0.46 | +2.96 | N | 1 | fail | -3.09e-04 | -1.11e-03 | 1844 | 2 |
-| lightgbm | core | 16 | balanced | d3|n500|lr0.05 | 0.48 | +2.92 | N | 1 | fail | +3.19e-04 | -1.06e-03 | 932 | 3 |
-| lightgbm | core | 16 | balanced | d3|n500|lr0.1 | 0.46 | +2.69 | N | 1 | fail | +1.52e-04 | -7.79e-04 | 1447 | 2 |
-| lightgbm | core | 16 | balanced | d5|n200|lr0.05 | 0.48 | +2.97 | N | 1 | fail | +5.36e-04 | -1.64e-03 | 407 | 6 |
-| lightgbm | core | 16 | balanced | d5|n200|lr0.1 | 0.44 | +2.65 | N | 1 | fail | -5.01e-04 | -1.12e-03 | 2713 | 2 |
-| lightgbm | core | 16 | balanced | d5|n500|lr0.05 | 0.48 | +2.57 | N | 1 | fail | -3.40e-05 | -1.77e-03 | 385 | 4 |
-| lightgbm | core | 16 | balanced | d5|n500|lr0.1 | 0.48 | +2.13 | N | 1 | fail | +8.95e-04 | -9.59e-04 | 543 | 5 |
-| lightgbm | core | 16 | balanced | d7|n200|lr0.05 | 0.46 | +2.86 | N | 1 | fail | -1.19e-04 | -8.69e-04 | 1969 | 3 |
-| lightgbm | core | 16 | balanced | d7|n200|lr0.1 | 0.48 | +2.56 | N | 1 | fail | -5.72e-05 | -2.28e-03 | 383 | 3 |
-| lightgbm | core | 16 | balanced | d7|n500|lr0.05 | 0.48 | +2.60 | N | 1 | fail | +1.16e-04 | -1.84e-03 | 346 | 4 |
-| lightgbm | core | 16 | balanced | d7|n500|lr0.1 | 0.46 | +2.10 | N | 1 | fail | -5.16e-04 | -1.47e-03 | 1355 | 1 |
-| lightgbm | core | 16 | none | d3|n200|lr0.05 | 0.50 | +3.03 | N | 1 | pass | +1.80e-03 | -1.04e-04 | 513 | 4 |
-| lightgbm | core | 16 | none | d3|n200|lr0.1 | 0.48 | +3.04 | N | 1 | fail | +3.37e-04 | -9.64e-04 | 827 | 3 |
-| lightgbm | core | 16 | none | d3|n500|lr0.05 | 0.48 | +3.02 | N | 1 | fail | -2.17e-04 | -1.49e-03 | 827 | 2 |
-| lightgbm | core | 16 | none | d3|n500|lr0.1 | 0.48 | +2.81 | N | 1 | fail | -3.66e-04 | -1.66e-03 | 743 | 3 |
-| lightgbm | core | 16 | none | d5|n200|lr0.05 | 0.48 | +3.04 | N | 1 | pass | +8.03e-04 | -3.67e-04 | 550 | 5 |
-| lightgbm | core | 16 | none | d5|n200|lr0.1 | 0.46 | +2.73 | N | 1 | fail | -1.16e-04 | -9.79e-04 | 1500 | 3 |
-| lightgbm | core | 16 | none | d5|n500|lr0.05 | 0.44 | +2.75 | N | 1 | fail | -4.01e-04 | -1.07e-03 | 2836 | 3 |
-| lightgbm | core | 16 | none | d5|n500|lr0.1 | 0.44 | +2.33 | N | 1 | fail | -5.84e-04 | -1.17e-03 | 2897 | 2 |
-| lightgbm | core | 16 | none | d7|n200|lr0.05 | 0.48 | +2.88 | N | 1 | fail | +8.64e-04 | -8.06e-04 | 506 | 3 |
-| lightgbm | core | 16 | none | d7|n200|lr0.1 | 0.48 | +2.71 | N | 1 | fail | +9.65e-04 | -1.42e-03 | 340 | 3 |
-| lightgbm | core | 16 | none | d7|n500|lr0.05 | 0.44 | +2.58 | N | 1 | fail | -5.03e-04 | -1.16e-03 | 2880 | 2 |
-| lightgbm | core | 16 | none | d7|n500|lr0.1 | 0.46 | +2.16 | N | 1 | fail | -4.18e-04 | -1.27e-03 | 1359 | 5 |
-| lightgbm | core_added | 1 | balanced | d3|n200|lr0.05 | 0.44 | -3.03 | Y | 1 | fail | +4.22e-04 | -6.31e-04 | 438 | 3 |
-| lightgbm | core_added | 1 | balanced | d3|n200|lr0.1 | 0.44 | -3.13 | Y | 1 | pass | +1.25e-04 | -5.34e-04 | 971 | 4 |
-| lightgbm | core_added | 1 | balanced | d3|n500|lr0.05 | 0.42 | -3.15 | Y | 1 | fail | -1.48e-05 | -5.87e-04 | 1124 | 4 |
-| lightgbm | core_added | 1 | balanced | d3|n500|lr0.1 | 0.40 | -3.38 | Y | 1 | fail | -4.56e-04 | -7.60e-04 | 2753 | 1 |
-| lightgbm | core_added | 1 | balanced | d5|n200|lr0.05 | 0.44 | -3.12 | Y | 1 | pass | +3.44e-04 | -5.17e-04 | 637 | 4 |
-| lightgbm | core_added | 1 | balanced | d5|n200|lr0.1 | 0.42 | -3.16 | Y | 1 | pass | +6.07e-04 | -3.73e-04 | 467 | 4 |
-| lightgbm | core_added | 1 | balanced | d5|n500|lr0.05 | 0.42 | -3.13 | Y | 1 | fail | +2.07e-04 | -8.05e-04 | 536 | 3 |
-| lightgbm | core_added | 1 | balanced | d5|n500|lr0.1 | 0.40 | -3.07 | Y | 1 | fail | -6.59e-05 | -6.94e-04 | 918 | 3 |
-| lightgbm | core_added | 1 | balanced | d7|n200|lr0.05 | 0.42 | -3.16 | Y | 1 | fail | +3.86e-05 | -5.67e-04 | 1113 | 3 |
-| lightgbm | core_added | 1 | balanced | d7|n200|lr0.1 | 0.44 | -3.17 | Y | 1 | fail | +3.77e-04 | -6.08e-04 | 479 | 3 |
-| lightgbm | core_added | 1 | balanced | d7|n500|lr0.05 | 0.38 | -2.98 | Y | 1 | fail | -1.66e-04 | -6.18e-04 | 1589 | 2 |
-| lightgbm | core_added | 1 | balanced | d7|n500|lr0.1 | 0.44 | -2.83 | Y | 1 | fail | +5.20e-04 | -5.72e-04 | 412 | 3 |
-| lightgbm | core_added | 1 | none | d3|n200|lr0.05 | 0.56 | +0.73 | Y | 1 | pass | +1.53e-03 | -2.66e-04 | 303 | 2 |
-| lightgbm | core_added | 1 | none | d3|n200|lr0.1 | 0.50 | +0.72 | Y | 1 | pass | +1.29e-03 | +9.65e-05 | 409 | 3 |
-| lightgbm | core_added | 1 | none | d3|n500|lr0.05 | 0.52 | +0.73 | Y | 1 | pass | +1.02e-03 | -1.28e-04 | 492 | 3 |
-| lightgbm | core_added | 1 | none | d3|n500|lr0.1 | 0.44 | +0.59 | Y | 1 | pass | +1.66e-03 | +3.02e-04 | 390 | 6 |
-| lightgbm | core_added | 1 | none | d5|n200|lr0.05 | 0.48 | +0.68 | Y | 1 | pass | +4.93e-04 | -3.44e-04 | 829 | 3 |
-| lightgbm | core_added | 1 | none | d5|n200|lr0.1 | 0.50 | +0.64 | Y | 1 | pass | +1.26e-03 | +1.55e-04 | 469 | 4 |
-| lightgbm | core_added | 1 | none | d5|n500|lr0.05 | 0.48 | +0.58 | Y | 1 | pass | +1.05e-03 | -4.71e-04 | 302 | 5 |
-| lightgbm | core_added | 1 | none | d5|n500|lr0.1 | 0.44 | +0.38 | Y | 1 | pass | +2.30e-04 | -4.41e-04 | 978 | 5 |
-| lightgbm | core_added | 1 | none | d7|n200|lr0.05 | 0.46 | +0.69 | Y | 1 | pass | +2.74e-04 | -4.66e-04 | 954 | 5 |
-| lightgbm | core_added | 1 | none | d7|n200|lr0.1 | 0.48 | +0.56 | Y | 1 | pass | +1.43e-03 | +8.09e-05 | 329 | 3 |
-| lightgbm | core_added | 1 | none | d7|n500|lr0.05 | 0.44 | +0.60 | Y | 1 | pass | +1.00e-03 | -3.54e-04 | 384 | 4 |
-| lightgbm | core_added | 1 | none | d7|n500|lr0.1 | 0.44 | +0.36 | Y | 1 | pass | +7.92e-04 | -4.66e-04 | 346 | 3 |
-| lightgbm | core_added | 2 | balanced | d3|n200|lr0.05 | 0.46 | -0.80 | Y | 1 | pass | +6.32e-04 | -5.39e-04 | 503 | 4 |
-| lightgbm | core_added | 2 | balanced | d3|n200|lr0.1 | 0.46 | -0.86 | Y | 1 | pass | +1.06e-03 | -2.18e-04 | 398 | 4 |
-| lightgbm | core_added | 2 | balanced | d3|n500|lr0.05 | 0.46 | -0.90 | Y | 1 | fail | +3.37e-04 | -5.59e-04 | 713 | 4 |
-| lightgbm | core_added | 2 | balanced | d3|n500|lr0.1 | 0.44 | -1.06 | Y | 1 | pass | +9.70e-04 | -2.35e-04 | 462 | 5 |
-| lightgbm | core_added | 2 | balanced | d5|n200|lr0.05 | 0.42 | -0.89 | Y | 1 | pass | +5.67e-05 | -4.86e-04 | 1393 | 6 |
-| lightgbm | core_added | 2 | balanced | d5|n200|lr0.1 | 0.44 | -1.01 | Y | 1 | pass | +7.85e-04 | -3.68e-04 | 393 | 5 |
-| lightgbm | core_added | 2 | balanced | d5|n500|lr0.05 | 0.44 | -1.16 | Y | 1 | pass | +5.48e-04 | -1.38e-04 | 1006 | 5 |
-| lightgbm | core_added | 2 | balanced | d5|n500|lr0.1 | 0.42 | -1.29 | Y | 1 | fail | -1.15e-04 | -6.46e-04 | 1503 | 4 |
-| lightgbm | core_added | 2 | balanced | d7|n200|lr0.05 | 0.44 | -0.85 | Y | 1 | pass | +1.37e-04 | -4.98e-04 | 1025 | 6 |
-| lightgbm | core_added | 2 | balanced | d7|n200|lr0.1 | 0.42 | -1.02 | Y | 1 | pass | +1.23e-04 | -4.19e-04 | 1389 | 4 |
-| lightgbm | core_added | 2 | balanced | d7|n500|lr0.05 | 0.44 | -1.00 | Y | 1 | pass | +8.22e-04 | -1.41e-04 | 623 | 4 |
-| lightgbm | core_added | 2 | balanced | d7|n500|lr0.1 | 0.42 | -1.07 | Y | 1 | pass | +3.61e-04 | -3.89e-04 | 889 | 5 |
-| lightgbm | core_added | 2 | none | d3|n200|lr0.05 | 0.52 | +1.79 | Y | 1 | pass | +2.03e-03 | +2.69e-04 | 323 | 2 |
-| lightgbm | core_added | 2 | none | d3|n200|lr0.1 | 0.46 | +1.74 | Y | 1 | pass | +1.46e-03 | +4.31e-04 | 632 | 4 |
-| lightgbm | core_added | 2 | none | d3|n500|lr0.05 | 0.48 | +1.74 | Y | 1 | fail | +5.22e-04 | -6.34e-04 | 489 | 4 |
-| lightgbm | core_added | 2 | none | d3|n500|lr0.1 | 0.48 | +1.62 | Y | 1 | pass | +1.12e-03 | -1.92e-04 | 447 | 4 |
-| lightgbm | core_added | 2 | none | d5|n200|lr0.05 | 0.50 | +1.76 | Y | 1 | pass | +1.26e-03 | -2.30e-05 | 461 | 5 |
-| lightgbm | core_added | 2 | none | d5|n200|lr0.1 | 0.50 | +1.63 | Y | 1 | pass | +2.26e-03 | +9.87e-04 | 376 | 5 |
-| lightgbm | core_added | 2 | none | d5|n500|lr0.05 | 0.48 | +1.57 | Y | 1 | pass | +1.63e-03 | +1.59e-04 | 342 | 5 |
-| lightgbm | core_added | 2 | none | d5|n500|lr0.1 | 0.46 | +1.20 | Y | 1 | pass | +1.18e-03 | +7.68e-05 | 442 | 3 |
-| lightgbm | core_added | 2 | none | d7|n200|lr0.05 | 0.48 | +1.69 | Y | 1 | pass | +5.03e-04 | -2.44e-04 | 1008 | 4 |
-| lightgbm | core_added | 2 | none | d7|n200|lr0.1 | 0.46 | +1.57 | Y | 1 | pass | +3.35e-04 | -4.27e-04 | 998 | 4 |
-| lightgbm | core_added | 2 | none | d7|n500|lr0.05 | 0.46 | +1.52 | Y | 1 | pass | +4.57e-04 | -1.45e-04 | 1312 | 5 |
-| lightgbm | core_added | 2 | none | d7|n500|lr0.1 | 0.46 | +1.25 | Y | 1 | pass | +3.33e-04 | -4.65e-04 | 954 | 5 |
-| lightgbm | core_added | 4 | balanced | d3|n200|lr0.05 | 0.48 | +1.79 | Y | 1 | pass | +6.48e-04 | -4.72e-04 | 540 | 5 |
-| lightgbm | core_added | 4 | balanced | d3|n200|lr0.1 | 0.48 | +1.60 | Y | 1 | pass | +1.39e-03 | +1.61e-04 | 488 | 3 |
-| lightgbm | core_added | 4 | balanced | d3|n500|lr0.05 | 0.46 | +1.70 | Y | 1 | fail | +1.56e-04 | -7.04e-04 | 928 | 4 |
-| lightgbm | core_added | 4 | balanced | d3|n500|lr0.1 | 0.46 | +1.47 | Y | 1 | fail | +2.89e-04 | -1.11e-03 | 543 | 5 |
-| lightgbm | core_added | 4 | balanced | d5|n200|lr0.05 | 0.48 | +1.68 | Y | 1 | pass | +9.33e-04 | -3.42e-04 | 483 | 4 |
-| lightgbm | core_added | 4 | balanced | d5|n200|lr0.1 | 0.46 | +1.42 | Y | 1 | pass | +8.43e-04 | -2.02e-04 | 638 | 3 |
-| lightgbm | core_added | 4 | balanced | d5|n500|lr0.05 | 0.42 | +1.28 | Y | 1 | pass | +5.51e-04 | -2.25e-04 | 1307 | 3 |
-| lightgbm | core_added | 4 | balanced | d5|n500|lr0.1 | 0.44 | +0.99 | Y | 1 | pass | +4.05e-04 | -4.66e-04 | 874 | 3 |
-| lightgbm | core_added | 4 | balanced | d7|n200|lr0.05 | 0.52 | +1.52 | Y | 1 | fail | +1.30e-03 | -7.27e-04 | 319 | 4 |
-| lightgbm | core_added | 4 | balanced | d7|n200|lr0.1 | 0.46 | +1.58 | Y | 1 | pass | +9.09e-04 | +6.89e-05 | 835 | 2 |
-| lightgbm | core_added | 4 | balanced | d7|n500|lr0.05 | 0.44 | +1.37 | Y | 1 | pass | +6.92e-04 | -2.94e-04 | 810 | 3 |
-| lightgbm | core_added | 4 | balanced | d7|n500|lr0.1 | 0.44 | +1.06 | Y | 1 | pass | +6.67e-04 | -3.31e-05 | 1378 | 3 |
-| lightgbm | core_added | 4 | none | d3|n200|lr0.05 | 0.46 | +2.57 | Y | 1 | pass | +7.01e-04 | -2.26e-04 | 823 | 5 |
-| lightgbm | core_added | 4 | none | d3|n200|lr0.1 | 0.46 | +2.56 | Y | 1 | fail | +2.90e-04 | -8.06e-04 | 694 | 4 |
-| lightgbm | core_added | 4 | none | d3|n500|lr0.05 | 0.46 | +2.54 | Y | 1 | pass | +7.39e-04 | -3.11e-04 | 735 | 5 |
-| lightgbm | core_added | 4 | none | d3|n500|lr0.1 | 0.50 | +2.35 | Y | 1 | fail | +7.28e-04 | -1.01e-03 | 418 | 2 |
-| lightgbm | core_added | 4 | none | d5|n200|lr0.05 | 0.48 | +2.54 | Y | 1 | fail | +5.78e-04 | -7.83e-04 | 519 | 5 |
-| lightgbm | core_added | 4 | none | d5|n200|lr0.1 | 0.48 | +2.28 | Y | 1 | fail | +9.60e-04 | -5.55e-04 | 409 | 3 |
-| lightgbm | core_added | 4 | none | d5|n500|lr0.05 | 0.46 | +2.33 | Y | 1 | fail | +3.37e-04 | -6.11e-04 | 780 | 4 |
-| lightgbm | core_added | 4 | none | d5|n500|lr0.1 | 0.46 | +1.92 | Y | 1 | fail | +4.66e-04 | -7.68e-04 | 532 | 5 |
-| lightgbm | core_added | 4 | none | d7|n200|lr0.05 | 0.52 | +2.52 | Y | 1 | fail | +1.44e-03 | -5.70e-04 | 359 | 3 |
-| lightgbm | core_added | 4 | none | d7|n200|lr0.1 | 0.52 | +2.33 | Y | 1 | pass | +1.75e-03 | +1.84e-04 | 348 | 4 |
-| lightgbm | core_added | 4 | none | d7|n500|lr0.05 | 0.46 | +2.23 | Y | 1 | pass | +6.97e-04 | -2.93e-04 | 838 | 4 |
-| lightgbm | core_added | 4 | none | d7|n500|lr0.1 | 0.46 | +1.76 | Y | 1 | pass | +1.55e-03 | +2.08e-04 | 541 | 4 |
-| lightgbm | core_added | 8 | balanced | d3|n200|lr0.05 | 0.48 | +4.11 | Y | 1 | fail | +1.69e-04 | -7.52e-04 | 1161 | 6 |
-| lightgbm | core_added | 8 | balanced | d3|n200|lr0.1 | 0.48 | +4.03 | Y | 1 | pass | +1.09e-03 | -2.85e-04 | 669 | 3 |
-| lightgbm | core_added | 8 | balanced | d3|n500|lr0.05 | 0.50 | +4.01 | Y | 1 | pass | +1.68e-03 | -1.29e-04 | 384 | 4 |
-| lightgbm | core_added | 8 | balanced | d3|n500|lr0.1 | 0.48 | +3.86 | Y | 1 | fail | +2.41e-04 | -8.92e-04 | 836 | 2 |
-| lightgbm | core_added | 8 | balanced | d5|n200|lr0.05 | 0.48 | +4.00 | Y | 1 | pass | +9.02e-04 | -4.55e-04 | 683 | 5 |
-| lightgbm | core_added | 8 | balanced | d5|n200|lr0.1 | 0.48 | +3.73 | Y | 1 | fail | +5.32e-05 | -1.25e-03 | 587 | 4 |
-| lightgbm | core_added | 8 | balanced | d5|n500|lr0.05 | 0.46 | +3.62 | Y | 1 | fail | +4.17e-04 | -5.81e-04 | 804 | 4 |
-| lightgbm | core_added | 8 | balanced | d5|n500|lr0.1 | 0.42 | +3.19 | Y | 1 | fail | -2.57e-04 | -6.61e-04 | 3922 | 2 |
-| lightgbm | core_added | 8 | balanced | d7|n200|lr0.05 | 0.48 | +4.01 | Y | 1 | fail | +4.08e-04 | -5.58e-04 | 1036 | 5 |
-| lightgbm | core_added | 8 | balanced | d7|n200|lr0.1 | 0.48 | +3.58 | Y | 1 | pass | +1.74e-03 | +3.16e-04 | 432 | 3 |
-| lightgbm | core_added | 8 | balanced | d7|n500|lr0.05 | 0.46 | +3.62 | Y | 1 | pass | +3.26e-04 | -4.02e-04 | 1652 | 4 |
-| lightgbm | core_added | 8 | balanced | d7|n500|lr0.1 | 0.50 | +3.13 | N | 1 | pass | +1.66e-03 | -3.64e-04 | 312 | 4 |
-| lightgbm | core_added | 8 | none | d3|n200|lr0.05 | 0.50 | +4.07 | N | 1 | pass | +1.94e-03 | +3.51e-04 | 513 | 6 |
-| lightgbm | core_added | 8 | none | d3|n200|lr0.1 | 0.48 | +4.12 | Y | 1 | fail | +2.19e-04 | -8.29e-04 | 813 | 2 |
-| lightgbm | core_added | 8 | none | d3|n500|lr0.05 | 0.48 | +4.00 | Y | 1 | pass | +9.48e-04 | -6.15e-05 | 863 | 4 |
-| lightgbm | core_added | 8 | none | d3|n500|lr0.1 | 0.48 | +3.77 | Y | 1 | pass | +1.47e-03 | +1.42e-04 | 593 | 5 |
-| lightgbm | core_added | 8 | none | d5|n200|lr0.05 | 0.48 | +4.04 | Y | 1 | pass | +6.31e-04 | -4.64e-04 | 993 | 3 |
-| lightgbm | core_added | 8 | none | d5|n200|lr0.1 | 0.50 | +3.63 | Y | 1 | pass | +1.98e-03 | +1.34e-04 | 392 | 4 |
-| lightgbm | core_added | 8 | none | d5|n500|lr0.05 | 0.48 | +3.56 | Y | 1 | pass | +6.88e-04 | -5.50e-04 | 707 | 4 |
-| lightgbm | core_added | 8 | none | d5|n500|lr0.1 | 0.48 | +3.03 | Y | 1 | pass | +1.40e-03 | -8.72e-05 | 460 | 4 |
-| lightgbm | core_added | 8 | none | d7|n200|lr0.05 | 0.48 | +3.90 | Y | 1 | fail | +2.40e-04 | -9.34e-04 | 718 | 4 |
-| lightgbm | core_added | 8 | none | d7|n200|lr0.1 | 0.50 | +3.53 | Y | 1 | fail | +1.11e-03 | -8.58e-04 | 361 | 3 |
-| lightgbm | core_added | 8 | none | d7|n500|lr0.05 | 0.50 | +3.38 | Y | 1 | pass | +3.14e-03 | +1.35e-03 | 355 | 4 |
-| lightgbm | core_added | 8 | none | d7|n500|lr0.1 | 0.48 | +2.96 | N | 1 | pass | +1.47e-03 | +8.34e-05 | 529 | 2 |
-| lightgbm | core_added | 16 | balanced | d3|n200|lr0.05 | 0.48 | +3.79 | Y | 1 | pass | +1.73e-03 | +4.83e-04 | 852 | 4 |
-| lightgbm | core_added | 16 | balanced | d3|n200|lr0.1 | 0.46 | +3.72 | N | 1 | pass | +8.06e-04 | -2.91e-04 | 1336 | 4 |
-| lightgbm | core_added | 16 | balanced | d3|n500|lr0.05 | 0.50 | +3.64 | N | 1 | pass | +2.08e-03 | +1.53e-04 | 471 | 3 |
-| lightgbm | core_added | 16 | balanced | d3|n500|lr0.1 | 0.50 | +3.44 | N | 1 | pass | +1.95e-03 | +1.36e-04 | 458 | 3 |
-| lightgbm | core_added | 16 | balanced | d5|n200|lr0.05 | 0.50 | +3.63 | Y | 1 | pass | +2.70e-03 | +1.04e-03 | 424 | 4 |
-| lightgbm | core_added | 16 | balanced | d5|n200|lr0.1 | 0.50 | +3.32 | N | 1 | pass | +1.71e-03 | -7.29e-05 | 310 | 2 |
-| lightgbm | core_added | 16 | balanced | d5|n500|lr0.05 | 0.46 | +3.27 | N | 1 | fail | +2.33e-04 | -7.92e-04 | 1515 | 2 |
-| lightgbm | core_added | 16 | balanced | d5|n500|lr0.1 | 0.48 | +2.75 | N | 1 | pass | +2.45e-03 | +4.05e-04 | 442 | 2 |
-| lightgbm | core_added | 16 | balanced | d7|n200|lr0.05 | 0.50 | +3.52 | N | 1 | fail | +1.15e-03 | -1.00e-03 | 344 | 3 |
-| lightgbm | core_added | 16 | balanced | d7|n200|lr0.1 | 0.48 | +3.21 | N | 1 | pass | +1.13e-03 | -4.51e-04 | 827 | 2 |
-| lightgbm | core_added | 16 | balanced | d7|n500|lr0.05 | 0.50 | +3.05 | N | 1 | fail | +1.86e-03 | -7.06e-04 | 328 | 2 |
-| lightgbm | core_added | 16 | balanced | d7|n500|lr0.1 | 0.48 | +2.53 | Y | 1 | pass | +1.52e-03 | +4.94e-05 | 802 | 2 |
-| lightgbm | core_added | 16 | none | d3|n200|lr0.05 | 0.50 | +3.99 | N | 1 | pass | +1.89e-03 | -1.94e-04 | 329 | 3 |
-| lightgbm | core_added | 16 | none | d3|n200|lr0.1 | 0.46 | +3.85 | N | 1 | pass | +9.62e-04 | +8.28e-05 | 1870 | 5 |
-| lightgbm | core_added | 16 | none | d3|n500|lr0.05 | 0.48 | +3.91 | N | 1 | pass | +1.10e-03 | -1.06e-04 | 882 | 3 |
-| lightgbm | core_added | 16 | none | d3|n500|lr0.1 | 0.50 | +3.59 | N | 1 | fail | +1.40e-03 | -5.86e-04 | 434 | 5 |
-| lightgbm | core_added | 16 | none | d5|n200|lr0.05 | 0.48 | +3.74 | N | 1 | fail | +6.03e-04 | -7.82e-04 | 780 | 5 |
-| lightgbm | core_added | 16 | none | d5|n200|lr0.1 | 0.48 | +3.42 | N | 1 | pass | +1.67e-03 | +1.63e-04 | 647 | 3 |
-| lightgbm | core_added | 16 | none | d5|n500|lr0.05 | 0.48 | +3.32 | N | 1 | pass | +1.57e-03 | -2.29e-04 | 448 | 5 |
-| lightgbm | core_added | 16 | none | d5|n500|lr0.1 | 0.48 | +2.89 | N | 1 | fail | +1.77e-04 | -1.24e-03 | 818 | 3 |
-| lightgbm | core_added | 16 | none | d7|n200|lr0.05 | 0.48 | +3.59 | N | 1 | pass | +1.81e-03 | +3.04e-04 | 891 | 5 |
-| lightgbm | core_added | 16 | none | d7|n200|lr0.1 | 0.50 | +3.18 | N | 1 | pass | +1.36e-03 | -3.59e-04 | 559 | 2 |
-| lightgbm | core_added | 16 | none | d7|n500|lr0.05 | 0.50 | +3.14 | N | 1 | fail | +1.14e-03 | -6.82e-04 | 446 | 2 |
-| lightgbm | core_added | 16 | none | d7|n500|lr0.1 | 0.48 | +2.68 | N | 1 | fail | +7.32e-04 | -6.83e-04 | 669 | 2 |
-| random_forest | core | 1 | balanced | d3|n200 | 0.42 | -2.71 | N | 1 | fail | -4.90e-04 | -1.15e-03 | 963 | 1 |
-| random_forest | core | 1 | balanced | d3|n500 | 0.42 | -2.52 | N | 1 | fail | -3.89e-04 | -1.52e-03 | 546 | 2 |
-| random_forest | core | 1 | balanced | d5|n200 | 0.44 | -2.96 | Y | 1 | fail | +1.09e-04 | -6.76e-04 | 801 | 4 |
-| random_forest | core | 1 | balanced | d5|n500 | 0.42 | -2.92 | Y | 1 | fail | -4.02e-05 | -8.42e-04 | 815 | 3 |
-| random_forest | core | 1 | balanced | d7|n200 | 0.46 | -3.11 | Y | 1 | fail | +5.05e-04 | -8.94e-04 | 330 | 4 |
-| random_forest | core | 1 | balanced | d7|n500 | 0.42 | -3.15 | Y | 1 | pass | +5.88e-04 | -3.99e-04 | 567 | 6 |
-| random_forest | core | 1 | none | d3|n200 | 0.42 | +0.29 | Y | 1 | fail | +9.13e-05 | -1.13e-03 | 524 | 4 |
-| random_forest | core | 1 | none | d3|n500 | 0.44 | +0.30 | Y | 1 | fail | -2.75e-04 | -1.51e-03 | 537 | 3 |
-| random_forest | core | 1 | none | d5|n200 | 0.48 | +0.49 | Y | 1 | fail | +9.99e-04 | -8.50e-04 | 329 | 5 |
-| random_forest | core | 1 | none | d5|n500 | 0.46 | +0.48 | Y | 1 | fail | +7.46e-04 | -9.87e-04 | 346 | 5 |
-| random_forest | core | 1 | none | d7|n200 | 0.44 | +0.61 | Y | 1 | fail | +2.79e-04 | -6.80e-04 | 781 | 2 |
-| random_forest | core | 1 | none | d7|n500 | 0.44 | +0.58 | Y | 1 | fail | +5.32e-04 | -5.79e-04 | 673 | 3 |
-| random_forest | core | 2 | balanced | d3|n200 | 0.46 | -2.10 | N | 1 | pass | +1.29e-03 | -4.34e-05 | 475 | 3 |
-| random_forest | core | 2 | balanced | d3|n500 | 0.46 | -2.03 | N | 1 | fail | +3.02e-04 | -8.34e-04 | 549 | 2 |
-| random_forest | core | 2 | balanced | d5|n200 | 0.48 | -1.49 | Y | 1 | pass | +1.64e-03 | -1.45e-04 | 345 | 3 |
-| random_forest | core | 2 | balanced | d5|n500 | 0.48 | -1.53 | Y | 1 | pass | +2.69e-03 | +1.02e-03 | 379 | 3 |
-| random_forest | core | 2 | balanced | d7|n200 | 0.48 | -1.17 | Y | 1 | pass | +1.94e-03 | +4.16e-04 | 403 | 4 |
-| random_forest | core | 2 | balanced | d7|n500 | 0.48 | -1.30 | Y | 1 | pass | +1.66e-03 | +3.65e-04 | 403 | 3 |
-| random_forest | core | 2 | none | d3|n200 | 0.48 | +1.07 | Y | 1 | pass | +8.12e-04 | -3.50e-04 | 563 | 1 |
-| random_forest | core | 2 | none | d3|n500 | 0.48 | +1.07 | Y | 1 | fail | +1.16e-04 | -1.13e-03 | 500 | 2 |
-| random_forest | core | 2 | none | d5|n200 | 0.44 | +1.35 | Y | 1 | fail | -1.08e-04 | -5.45e-04 | 2644 | 4 |
-| random_forest | core | 2 | none | d5|n500 | 0.48 | +1.36 | Y | 1 | fail | +9.86e-05 | -6.60e-04 | 1169 | 3 |
-| random_forest | core | 2 | none | d7|n200 | 0.48 | +1.51 | Y | 1 | pass | +4.32e-04 | -3.66e-04 | 1066 | 5 |
-| random_forest | core | 2 | none | d7|n500 | 0.50 | +1.47 | Y | 1 | pass | +9.73e-04 | -4.47e-04 | 438 | 4 |
-| random_forest | core | 4 | balanced | d3|n200 | 0.48 | -0.10 | N | 1 | pass | +4.41e-04 | -5.31e-04 | 804 | 4 |
-| random_forest | core | 4 | balanced | d3|n500 | 0.48 | +0.02 | N | 1 | pass | +5.96e-04 | -4.58e-04 | 750 | 5 |
-| random_forest | core | 4 | balanced | d5|n200 | 0.50 | +0.65 | N | 1 | fail | +6.33e-04 | -7.57e-04 | 602 | 4 |
-| random_forest | core | 4 | balanced | d5|n500 | 0.50 | +0.71 | Y | 1 | pass | +1.86e-03 | +6.32e-04 | 634 | 3 |
-| random_forest | core | 4 | balanced | d7|n200 | 0.50 | +0.96 | Y | 1 | fail | +5.92e-04 | -7.95e-04 | 475 | 4 |
-| random_forest | core | 4 | balanced | d7|n500 | 0.50 | +0.97 | Y | 1 | fail | +7.78e-04 | -6.40e-04 | 584 | 2 |
-| random_forest | core | 4 | none | d3|n200 | 0.48 | +0.85 | Y | 1 | fail | +3.07e-05 | -8.51e-04 | 966 | 3 |
-| random_forest | core | 4 | none | d3|n500 | 0.46 | +0.92 | N | 1 | fail | +1.31e-04 | -6.26e-04 | 1214 | 3 |
-| random_forest | core | 4 | none | d5|n200 | 0.50 | +1.46 | N | 1 | pass | +2.38e-03 | +8.12e-04 | 512 | 5 |
-| random_forest | core | 4 | none | d5|n500 | 0.48 | +1.42 | N | 1 | pass | +4.58e-04 | -4.75e-04 | 955 | 4 |
-| random_forest | core | 4 | none | d7|n200 | 0.48 | +1.68 | Y | 1 | fail | +6.86e-04 | -5.98e-04 | 673 | 5 |
-| random_forest | core | 4 | none | d7|n500 | 0.50 | +1.69 | Y | 1 | pass | +1.95e-03 | -1.48e-04 | 351 | 3 |
-| random_forest | core | 8 | balanced | d3|n200 | 0.48 | +2.56 | N | 1 | fail | +7.37e-04 | -6.21e-04 | 631 | 3 |
-| random_forest | core | 8 | balanced | d3|n500 | 0.50 | +2.57 | N | 1 | fail | +1.27e-03 | -8.66e-04 | 387 | 5 |
-| random_forest | core | 8 | balanced | d5|n200 | 0.50 | +3.05 | N | 1 | fail | +8.46e-04 | -9.29e-04 | 326 | 5 |
-| random_forest | core | 8 | balanced | d5|n500 | 0.50 | +3.06 | N | 1 | fail | +5.64e-04 | -1.00e-03 | 476 | 5 |
-| random_forest | core | 8 | balanced | d7|n200 | 0.44 | +3.30 | N | 1 | fail | -5.36e-04 | -1.15e-03 | 2592 | 2 |
-| random_forest | core | 8 | balanced | d7|n500 | 0.48 | +3.30 | N | 1 | fail | +1.85e-04 | -1.81e-03 | 371 | 2 |
-| random_forest | core | 8 | none | d3|n200 | 0.50 | +1.89 | N | 1 | fail | +4.33e-04 | -1.22e-03 | 424 | 3 |
-| random_forest | core | 8 | none | d3|n500 | 0.50 | +1.97 | N | 1 | pass | +1.42e-03 | -5.32e-05 | 474 | 2 |
-| random_forest | core | 8 | none | d5|n200 | 0.50 | +2.75 | N | 1 | pass | +1.25e-03 | -2.11e-04 | 438 | 3 |
-| random_forest | core | 8 | none | d5|n500 | 0.48 | +2.72 | N | 1 | fail | +5.53e-04 | -7.94e-04 | 644 | 5 |
-| random_forest | core | 8 | none | d7|n200 | 0.48 | +3.09 | N | 1 | fail | +1.02e-03 | -1.53e-03 | 399 | 5 |
-| random_forest | core | 8 | none | d7|n500 | 0.48 | +3.05 | N | 1 | fail | +4.27e-05 | -1.30e-03 | 697 | 3 |
-| random_forest | core | 16 | balanced | d3|n200 | 0.50 | +2.45 | N | 1 | fail | +5.24e-05 | -2.48e-03 | 308 | 3 |
-| random_forest | core | 16 | balanced | d3|n500 | 0.50 | +2.40 | N | 1 | fail | +5.28e-04 | -1.86e-03 | 335 | 3 |
-| random_forest | core | 16 | balanced | d5|n200 | 0.50 | +2.66 | N | 1 | fail | +6.76e-04 | -1.05e-03 | 361 | 4 |
-| random_forest | core | 16 | balanced | d5|n500 | 0.50 | +2.65 | N | 1 | fail | +1.49e-03 | -1.42e-03 | 329 | 4 |
-| random_forest | core | 16 | balanced | d7|n200 | 0.48 | +2.99 | N | 1 | fail | -2.31e-04 | -1.47e-03 | 1021 | 2 |
-| random_forest | core | 16 | balanced | d7|n500 | 0.44 | +2.98 | N | 1 | fail | -2.53e-04 | -9.36e-04 | 2872 | 2 |
-| random_forest | core | 16 | none | d3|n200 | 0.52 | +2.34 | N | 1 | pass | +2.72e-03 | -1.14e-05 | 304 | 2 |
-| random_forest | core | 16 | none | d3|n500 | 0.50 | +2.16 | N | 1 | fail | +2.50e-04 | -1.64e-03 | 500 | 1 |
-| random_forest | core | 16 | none | d5|n200 | 0.50 | +2.88 | N | 1 | fail | +7.10e-04 | -1.53e-03 | 379 | 3 |
-| random_forest | core | 16 | none | d5|n500 | 0.48 | +2.84 | N | 1 | fail | +6.17e-04 | -1.02e-03 | 535 | 2 |
-| random_forest | core | 16 | none | d7|n200 | 0.48 | +3.08 | N | 1 | pass | +2.08e-03 | -1.67e-04 | 353 | 4 |
-| random_forest | core | 16 | none | d7|n500 | 0.46 | +3.10 | N | 1 | fail | -6.29e-04 | -1.29e-03 | 2454 | 2 |
-| random_forest | core_added | 1 | balanced | d3|n200 | 0.44 | -3.27 | N | 1 | fail | -5.02e-04 | -1.24e-03 | 879 | 0 |
-| random_forest | core_added | 1 | balanced | d3|n500 | 0.44 | -3.16 | N | 1 | fail | -3.59e-04 | -1.19e-03 | 845 | 1 |
-| random_forest | core_added | 1 | balanced | d5|n200 | 0.44 | -2.75 | Y | 1 | fail | +6.52e-05 | -9.36e-04 | 611 | 5 |
-| random_forest | core_added | 1 | balanced | d5|n500 | 0.46 | -2.88 | Y | 1 | fail | +4.01e-04 | -9.25e-04 | 425 | 5 |
-| random_forest | core_added | 1 | balanced | d7|n200 | 0.44 | -3.03 | Y | 1 | fail | +3.80e-04 | -5.94e-04 | 591 | 5 |
-| random_forest | core_added | 1 | balanced | d7|n500 | 0.42 | -2.94 | Y | 1 | pass | +4.38e-04 | -4.95e-04 | 708 | 4 |
-| random_forest | core_added | 1 | none | d3|n200 | 0.44 | +0.17 | Y | 1 | fail | -5.52e-04 | -1.10e-03 | 1261 | 1 |
-| random_forest | core_added | 1 | none | d3|n500 | 0.42 | +0.20 | Y | 1 | fail | -5.32e-04 | -9.94e-04 | 1663 | 1 |
-| random_forest | core_added | 1 | none | d5|n200 | 0.46 | +0.41 | Y | 1 | fail | -6.08e-05 | -8.51e-04 | 954 | 3 |
-| random_forest | core_added | 1 | none | d5|n500 | 0.48 | +0.41 | Y | 1 | fail | +1.46e-05 | -8.79e-04 | 875 | 3 |
-| random_forest | core_added | 1 | none | d7|n200 | 0.48 | +0.55 | Y | 1 | pass | +3.98e-04 | -4.95e-04 | 852 | 4 |
-| random_forest | core_added | 1 | none | d7|n500 | 0.46 | +0.56 | Y | 1 | fail | +2.62e-04 | -5.95e-04 | 996 | 5 |
-| random_forest | core_added | 2 | balanced | d3|n200 | 0.46 | -2.55 | N | 1 | fail | -3.86e-05 | -1.17e-03 | 520 | 2 |
-| random_forest | core_added | 2 | balanced | d3|n500 | 0.48 | -2.37 | N | 1 | fail | +6.40e-04 | -8.45e-04 | 400 | 1 |
-| random_forest | core_added | 2 | balanced | d5|n200 | 0.44 | -1.60 | N | 1 | fail | -2.86e-04 | -7.37e-04 | 2117 | 1 |
-| random_forest | core_added | 2 | balanced | d5|n500 | 0.40 | -1.62 | N | 1 | fail | -1.95e-04 | -5.43e-04 | 3443 | 2 |
-| random_forest | core_added | 2 | balanced | d7|n200 | 0.48 | -1.07 | Y | 1 | pass | +6.91e-04 | -2.34e-04 | 873 | 4 |
-| random_forest | core_added | 2 | balanced | d7|n500 | 0.48 | -1.05 | Y | 1 | pass | +2.17e-03 | +9.06e-04 | 390 | 3 |
-| random_forest | core_added | 2 | none | d3|n200 | 0.48 | +0.83 | Y | 1 | fail | -9.09e-05 | -7.98e-04 | 1049 | 1 |
-| random_forest | core_added | 2 | none | d3|n500 | 0.52 | +0.80 | Y | 1 | fail | -1.21e-04 | -9.59e-04 | 841 | 1 |
-| random_forest | core_added | 2 | none | d5|n200 | 0.52 | +1.28 | Y | 1 | pass | +1.40e-03 | -4.05e-04 | 356 | 3 |
-| random_forest | core_added | 2 | none | d5|n500 | 0.50 | +1.31 | Y | 1 | pass | +1.49e-03 | -1.85e-04 | 384 | 4 |
-| random_forest | core_added | 2 | none | d7|n200 | 0.48 | +1.53 | Y | 1 | pass | +1.48e-03 | +1.60e-04 | 475 | 4 |
-| random_forest | core_added | 2 | none | d7|n500 | 0.48 | +1.50 | Y | 1 | pass | +1.07e-03 | -1.64e-04 | 567 | 4 |
-| random_forest | core_added | 4 | balanced | d3|n200 | 0.46 | -0.31 | N | 1 | fail | +4.17e-04 | -6.72e-04 | 736 | 5 |
-| random_forest | core_added | 4 | balanced | d3|n500 | 0.48 | -0.17 | N | 1 | pass | +2.68e-03 | +7.94e-04 | 323 | 4 |
-| random_forest | core_added | 4 | balanced | d5|n200 | 0.46 | +0.53 | N | 1 | fail | -4.30e-04 | -1.18e-03 | 1207 | 1 |
-| random_forest | core_added | 4 | balanced | d5|n500 | 0.48 | +0.65 | N | 1 | pass | +1.66e-03 | +7.22e-05 | 347 | 4 |
-| random_forest | core_added | 4 | balanced | d7|n200 | 0.48 | +1.17 | N | 1 | pass | +8.18e-04 | -3.29e-04 | 710 | 5 |
-| random_forest | core_added | 4 | balanced | d7|n500 | 0.48 | +1.16 | N | 1 | fail | +2.82e-04 | -6.95e-04 | 744 | 2 |
-| random_forest | core_added | 4 | none | d3|n200 | 0.52 | +0.74 | N | 1 | fail | +1.71e-04 | -9.14e-04 | 486 | 1 |
-| random_forest | core_added | 4 | none | d3|n500 | 0.52 | +0.69 | N | 1 | pass | +1.42e-03 | +3.17e-04 | 498 | 2 |
-| random_forest | core_added | 4 | none | d5|n200 | 0.50 | +1.31 | N | 1 | fail | +2.79e-04 | -1.90e-03 | 307 | 4 |
-| random_forest | core_added | 4 | none | d5|n500 | 0.50 | +1.29 | N | 1 | pass | +2.23e-03 | +1.73e-04 | 307 | 5 |
-| random_forest | core_added | 4 | none | d7|n200 | 0.50 | +1.76 | N | 1 | fail | +4.90e-04 | -1.06e-03 | 422 | 4 |
-| random_forest | core_added | 4 | none | d7|n500 | 0.48 | +1.82 | N | 1 | fail | +1.21e-03 | -7.77e-04 | 392 | 5 |
-| random_forest | core_added | 8 | balanced | d3|n200 | 0.48 | +2.81 | N | 1 | fail | +7.19e-04 | -1.11e-03 | 457 | 3 |
-| random_forest | core_added | 8 | balanced | d3|n500 | 0.48 | +2.83 | N | 1 | fail | -2.70e-05 | -1.22e-03 | 679 | 3 |
-| random_forest | core_added | 8 | balanced | d5|n200 | 0.48 | +3.30 | N | 1 | fail | +5.60e-04 | -1.34e-03 | 358 | 3 |
-| random_forest | core_added | 8 | balanced | d5|n500 | 0.48 | +3.36 | N | 1 | fail | +2.67e-04 | -7.74e-04 | 752 | 3 |
-| random_forest | core_added | 8 | balanced | d7|n200 | 0.46 | +3.68 | N | 1 | pass | +1.20e-04 | -5.13e-04 | 2047 | 2 |
-| random_forest | core_added | 8 | balanced | d7|n500 | 0.50 | +3.75 | N | 1 | fail | +1.24e-03 | -7.47e-04 | 328 | 3 |
-| random_forest | core_added | 8 | none | d3|n200 | 0.52 | +2.13 | N | 1 | fail | -2.00e-04 | -1.40e-03 | 492 | 1 |
-| random_forest | core_added | 8 | none | d3|n500 | 0.52 | +2.10 | N | 1 | fail | +7.42e-05 | -1.38e-03 | 517 | 1 |
-| random_forest | core_added | 8 | none | d5|n200 | 0.48 | +2.92 | N | 1 | fail | +2.87e-04 | -7.81e-04 | 737 | 2 |
-| random_forest | core_added | 8 | none | d5|n500 | 0.50 | +2.91 | N | 1 | fail | +4.91e-04 | -1.60e-03 | 329 | 4 |
-| random_forest | core_added | 8 | none | d7|n200 | 0.46 | +3.58 | N | 1 | fail | -5.35e-04 | -1.05e-03 | 2782 | 2 |
-| random_forest | core_added | 8 | none | d7|n500 | 0.46 | +3.56 | N | 1 | fail | -3.05e-04 | -7.87e-04 | 3125 | 2 |
-| random_forest | core_added | 16 | balanced | d3|n200 | 0.50 | +2.79 | N | 1 | pass | +1.37e-03 | -4.55e-04 | 616 | 3 |
-| random_forest | core_added | 16 | balanced | d3|n500 | 0.48 | +2.82 | N | 1 | fail | +4.16e-04 | -1.30e-03 | 756 | 2 |
-| random_forest | core_added | 16 | balanced | d5|n200 | 0.50 | +3.28 | N | 1 | fail | +8.24e-04 | -9.85e-04 | 550 | 2 |
-| random_forest | core_added | 16 | balanced | d5|n500 | 0.52 | +3.31 | N | 1 | pass | +2.58e-03 | +9.78e-04 | 465 | 3 |
-| random_forest | core_added | 16 | balanced | d7|n200 | 0.52 | +3.54 | N | 1 | pass | +2.80e-03 | +8.28e-04 | 305 | 5 |
-| random_forest | core_added | 16 | balanced | d7|n500 | 0.50 | +3.60 | N | 1 | pass | +1.95e-03 | -3.84e-04 | 437 | 6 |
-| random_forest | core_added | 16 | none | d3|n200 | 0.48 | +2.20 | N | 1 | fail | +2.41e-04 | -1.23e-03 | 840 | 5 |
-| random_forest | core_added | 16 | none | d3|n500 | 0.54 | +2.32 | N | 1 | fail | -2.28e-04 | -2.23e-03 | 381 | 3 |
-| random_forest | core_added | 16 | none | d5|n200 | 0.52 | +2.69 | N | 1 | fail | +1.19e-03 | -9.60e-04 | 333 | 4 |
-| random_forest | core_added | 16 | none | d5|n500 | 0.48 | +2.76 | N | 1 | fail | +4.94e-04 | -8.65e-04 | 977 | 3 |
-| random_forest | core_added | 16 | none | d7|n200 | 0.50 | +3.68 | N | 1 | fail | +3.74e-04 | -1.16e-03 | 516 | 3 |
-| random_forest | core_added | 16 | none | d7|n500 | 0.50 | +3.66 | N | 1 | pass | +1.54e-03 | -3.06e-04 | 496 | 4 |
-| xgboost | core | 1 | balanced | d3|n200|lr0.05 | 0.38 | -3.15 | Y | 1 | fail | -6.28e-04 | -9.05e-04 | 3933 | 2 |
-| xgboost | core | 1 | balanced | d3|n200|lr0.1 | 0.42 | -3.29 | Y | 1 | fail | +8.68e-04 | -6.44e-04 | 359 | 5 |
-| xgboost | core | 1 | balanced | d3|n500|lr0.05 | 0.40 | -3.31 | Y | 1 | fail | +3.45e-04 | -5.93e-04 | 667 | 5 |
-| xgboost | core | 1 | balanced | d3|n500|lr0.1 | 0.42 | -3.46 | Y | 1 | fail | +6.09e-04 | -9.81e-04 | 329 | 5 |
-| xgboost | core | 1 | balanced | d5|n200|lr0.05 | 0.40 | -3.21 | Y | 1 | fail | +3.72e-04 | -6.05e-04 | 687 | 4 |
-| xgboost | core | 1 | balanced | d5|n200|lr0.1 | 0.44 | -3.26 | Y | 1 | pass | +1.51e-03 | +5.51e-05 | 339 | 3 |
-| xgboost | core | 1 | balanced | d5|n500|lr0.05 | 0.42 | -3.37 | Y | 1 | fail | +4.11e-04 | -6.15e-04 | 589 | 4 |
-| xgboost | core | 1 | balanced | d5|n500|lr0.1 | 0.40 | -3.25 | Y | 1 | fail | +1.27e-04 | -9.54e-04 | 550 | 3 |
-| xgboost | core | 1 | balanced | d7|n200|lr0.05 | 0.40 | -3.21 | Y | 1 | pass | +1.17e-03 | -1.45e-04 | 395 | 3 |
-| xgboost | core | 1 | balanced | d7|n200|lr0.1 | 0.38 | -3.05 | Y | 1 | fail | +2.52e-05 | -7.25e-04 | 827 | 3 |
-| xgboost | core | 1 | balanced | d7|n500|lr0.05 | 0.40 | -3.01 | Y | 1 | fail | +9.25e-04 | -6.73e-04 | 305 | 5 |
-| xgboost | core | 1 | balanced | d7|n500|lr0.1 | 0.40 | -2.68 | Y | 1 | fail | -2.49e-04 | -1.03e-03 | 816 | 1 |
-| xgboost | core | 1 | none | d3|n200|lr0.05 | 0.46 | +0.64 | Y | 1 | fail | +4.87e-04 | -6.71e-04 | 653 | 4 |
-| xgboost | core | 1 | none | d3|n200|lr0.1 | 0.44 | +0.62 | Y | 1 | pass | +1.33e-03 | -3.60e-04 | 314 | 6 |
-| xgboost | core | 1 | none | d3|n500|lr0.05 | 0.42 | +0.60 | Y | 1 | fail | +2.03e-05 | -7.46e-04 | 974 | 3 |
-| xgboost | core | 1 | none | d3|n500|lr0.1 | 0.42 | +0.55 | Y | 1 | fail | +1.64e-04 | -6.16e-04 | 907 | 4 |
-| xgboost | core | 1 | none | d5|n200|lr0.05 | 0.46 | +0.65 | Y | 1 | pass | +9.67e-04 | -2.26e-04 | 494 | 4 |
-| xgboost | core | 1 | none | d5|n200|lr0.1 | 0.44 | +0.59 | Y | 1 | fail | +5.95e-04 | -6.49e-04 | 416 | 4 |
-| xgboost | core | 1 | none | d5|n500|lr0.05 | 0.44 | +0.57 | Y | 1 | fail | +1.68e-04 | -7.71e-04 | 673 | 4 |
-| xgboost | core | 1 | none | d5|n500|lr0.1 | 0.42 | +0.40 | Y | 1 | fail | +2.68e-05 | -7.53e-04 | 862 | 3 |
-| xgboost | core | 1 | none | d7|n200|lr0.05 | 0.44 | +0.56 | Y | 1 | fail | -8.22e-05 | -8.67e-04 | 909 | 4 |
-| xgboost | core | 1 | none | d7|n200|lr0.1 | 0.44 | +0.42 | Y | 1 | fail | +4.49e-04 | -9.29e-04 | 313 | 3 |
-| xgboost | core | 1 | none | d7|n500|lr0.05 | 0.44 | +0.40 | Y | 1 | pass | +4.17e-04 | -3.86e-04 | 695 | 4 |
-| xgboost | core | 1 | none | d7|n500|lr0.1 | 0.46 | +0.19 | Y | 1 | pass | +7.90e-04 | -2.12e-04 | 456 | 3 |
-| xgboost | core | 2 | balanced | d3|n200|lr0.05 | 0.48 | -1.17 | Y | 1 | pass | +1.36e-03 | -3.62e-04 | 384 | 2 |
-| xgboost | core | 2 | balanced | d3|n200|lr0.1 | 0.46 | -1.33 | Y | 1 | pass | +4.29e-04 | -5.39e-04 | 667 | 4 |
-| xgboost | core | 2 | balanced | d3|n500|lr0.05 | 0.48 | -1.42 | Y | 1 | fail | +9.80e-04 | -7.11e-04 | 389 | 3 |
-| xgboost | core | 2 | balanced | d3|n500|lr0.1 | 0.50 | -1.51 | Y | 1 | pass | +1.84e-03 | +1.81e-04 | 349 | 2 |
-| xgboost | core | 2 | balanced | d5|n200|lr0.05 | 0.50 | -1.34 | Y | 1 | fail | +8.27e-04 | -5.95e-04 | 512 | 2 |
-| xgboost | core | 2 | balanced | d5|n200|lr0.1 | 0.44 | -1.55 | Y | 1 | fail | +8.08e-05 | -8.59e-04 | 829 | 1 |
-| xgboost | core | 2 | balanced | d5|n500|lr0.05 | 0.46 | -1.62 | Y | 1 | fail | +7.47e-04 | -5.64e-04 | 507 | 2 |
-| xgboost | core | 2 | balanced | d5|n500|lr0.1 | 0.44 | -1.71 | Y | 1 | fail | -1.05e-04 | -1.56e-03 | 381 | 2 |
-| xgboost | core | 2 | balanced | d7|n200|lr0.05 | 0.48 | -1.45 | Y | 1 | pass | +1.65e-03 | +9.24e-05 | 305 | 1 |
-| xgboost | core | 2 | balanced | d7|n200|lr0.1 | 0.44 | -1.52 | Y | 1 | fail | +8.02e-04 | -6.69e-04 | 357 | 1 |
-| xgboost | core | 2 | balanced | d7|n500|lr0.05 | 0.40 | -1.54 | Y | 1 | fail | -2.12e-04 | -7.91e-04 | 1362 | 1 |
-| xgboost | core | 2 | balanced | d7|n500|lr0.1 | 0.42 | -1.77 | Y | 1 | fail | +6.50e-04 | -6.16e-04 | 450 | 2 |
-| xgboost | core | 2 | none | d3|n200|lr0.05 | 0.48 | +1.57 | Y | 1 | pass | +4.63e-04 | -4.15e-04 | 1025 | 4 |
-| xgboost | core | 2 | none | d3|n200|lr0.1 | 0.46 | +1.52 | Y | 1 | pass | +6.08e-04 | -1.41e-04 | 1248 | 4 |
-| xgboost | core | 2 | none | d3|n500|lr0.05 | 0.48 | +1.52 | Y | 1 | pass | +9.42e-04 | -3.13e-04 | 491 | 2 |
-| xgboost | core | 2 | none | d3|n500|lr0.1 | 0.46 | +1.43 | Y | 1 | pass | +1.01e-03 | -2.92e-04 | 516 | 4 |
-| xgboost | core | 2 | none | d5|n200|lr0.05 | 0.48 | +1.49 | Y | 1 | pass | +7.77e-04 | -5.33e-04 | 547 | 3 |
-| xgboost | core | 2 | none | d5|n200|lr0.1 | 0.48 | +1.39 | Y | 1 | fail | +2.94e-04 | -1.23e-03 | 455 | 4 |
-| xgboost | core | 2 | none | d5|n500|lr0.05 | 0.48 | +1.33 | Y | 1 | pass | +1.12e-03 | -2.29e-04 | 446 | 3 |
-| xgboost | core | 2 | none | d5|n500|lr0.1 | 0.44 | +1.11 | Y | 1 | fail | +1.73e-04 | -7.32e-04 | 912 | 3 |
-| xgboost | core | 2 | none | d7|n200|lr0.05 | 0.44 | +1.35 | Y | 1 | fail | -4.08e-05 | -8.59e-04 | 1044 | 2 |
-| xgboost | core | 2 | none | d7|n200|lr0.1 | 0.46 | +1.11 | Y | 1 | fail | +1.76e-04 | -1.01e-03 | 635 | 1 |
-| xgboost | core | 2 | none | d7|n500|lr0.05 | 0.46 | +1.15 | Y | 1 | pass | +1.01e-03 | -4.83e-04 | 383 | 1 |
-| xgboost | core | 2 | none | d7|n500|lr0.1 | 0.48 | +0.82 | Y | 1 | pass | +1.63e-03 | -2.33e-04 | 306 | 4 |
-| xgboost | core | 4 | balanced | d3|n200|lr0.05 | 0.50 | +1.14 | Y | 1 | fail | +6.88e-04 | -1.05e-03 | 453 | 5 |
-| xgboost | core | 4 | balanced | d3|n200|lr0.1 | 0.46 | +1.10 | Y | 1 | pass | +1.03e-03 | -1.39e-04 | 825 | 3 |
-| xgboost | core | 4 | balanced | d3|n500|lr0.05 | 0.46 | +1.05 | Y | 1 | pass | +1.56e-03 | +1.02e-05 | 511 | 3 |
-| xgboost | core | 4 | balanced | d3|n500|lr0.1 | 0.44 | +0.89 | Y | 1 | pass | +9.23e-04 | -3.42e-05 | 921 | 5 |
-| xgboost | core | 4 | balanced | d5|n200|lr0.05 | 0.48 | +1.05 | Y | 1 | fail | +6.05e-04 | -1.49e-03 | 416 | 4 |
-| xgboost | core | 4 | balanced | d5|n200|lr0.1 | 0.44 | +0.84 | Y | 1 | pass | +7.61e-04 | -3.18e-04 | 820 | 4 |
-| xgboost | core | 4 | balanced | d5|n500|lr0.05 | 0.46 | +0.77 | Y | 1 | fail | +9.46e-05 | -1.22e-03 | 550 | 4 |
-| xgboost | core | 4 | balanced | d5|n500|lr0.1 | 0.42 | +0.54 | Y | 1 | fail | -3.67e-04 | -1.05e-03 | 1418 | 2 |
-| xgboost | core | 4 | balanced | d7|n200|lr0.05 | 0.50 | +0.72 | Y | 1 | fail | +1.27e-03 | -6.15e-04 | 338 | 4 |
-| xgboost | core | 4 | balanced | d7|n200|lr0.1 | 0.44 | +0.54 | Y | 1 | fail | +3.87e-05 | -1.01e-03 | 636 | 3 |
-| xgboost | core | 4 | balanced | d7|n500|lr0.05 | 0.46 | +0.45 | Y | 1 | fail | +1.08e-03 | -5.87e-04 | 405 | 4 |
-| xgboost | core | 4 | balanced | d7|n500|lr0.1 | 0.42 | +0.19 | Y | 1 | fail | +7.65e-05 | -9.42e-04 | 712 | 2 |
-| xgboost | core | 4 | none | d3|n200|lr0.05 | 0.50 | +2.03 | Y | 1 | fail | -2.03e-05 | -1.83e-03 | 403 | 4 |
-| xgboost | core | 4 | none | d3|n200|lr0.1 | 0.46 | +2.05 | Y | 1 | fail | +3.33e-04 | -5.85e-04 | 1019 | 5 |
-| xgboost | core | 4 | none | d3|n500|lr0.05 | 0.50 | +2.00 | Y | 1 | fail | +1.25e-03 | -5.91e-04 | 345 | 4 |
-| xgboost | core | 4 | none | d3|n500|lr0.1 | 0.46 | +1.82 | Y | 1 | pass | +8.16e-04 | -4.26e-04 | 723 | 2 |
-| xgboost | core | 4 | none | d5|n200|lr0.05 | 0.48 | +1.99 | Y | 1 | pass | +1.13e-03 | -4.52e-04 | 391 | 5 |
-| xgboost | core | 4 | none | d5|n200|lr0.1 | 0.44 | +1.75 | Y | 1 | pass | +5.00e-04 | -5.37e-04 | 930 | 3 |
-| xgboost | core | 4 | none | d5|n500|lr0.05 | 0.44 | +1.77 | Y | 1 | fail | -6.84e-05 | -1.21e-03 | 984 | 2 |
-| xgboost | core | 4 | none | d5|n500|lr0.1 | 0.48 | +1.42 | Y | 1 | pass | +1.23e-03 | -3.86e-04 | 411 | 5 |
-| xgboost | core | 4 | none | d7|n200|lr0.05 | 0.48 | +1.77 | Y | 1 | pass | +1.44e-03 | -2.44e-04 | 381 | 6 |
-| xgboost | core | 4 | none | d7|n200|lr0.1 | 0.46 | +1.51 | Y | 1 | fail | +7.22e-04 | -6.62e-04 | 463 | 2 |
-| xgboost | core | 4 | none | d7|n500|lr0.05 | 0.42 | +1.47 | Y | 1 | fail | -2.96e-04 | -1.16e-03 | 1107 | 1 |
-| xgboost | core | 4 | none | d7|n500|lr0.1 | 0.42 | +1.03 | Y | 1 | fail | -2.09e-04 | -1.59e-03 | 556 | 2 |
-| xgboost | core | 8 | balanced | d3|n200|lr0.05 | 0.48 | +3.44 | Y | 1 | fail | +8.06e-04 | -8.74e-04 | 564 | 4 |
-| xgboost | core | 8 | balanced | d3|n200|lr0.1 | 0.44 | +3.32 | Y | 1 | fail | -5.88e-05 | -6.55e-04 | 2615 | 1 |
-| xgboost | core | 8 | balanced | d3|n500|lr0.05 | 0.48 | +3.31 | Y | 1 | fail | -5.02e-04 | -2.25e-03 | 462 | 3 |
-| xgboost | core | 8 | balanced | d3|n500|lr0.1 | 0.46 | +3.20 | Y | 1 | fail | -4.16e-04 | -1.22e-03 | 1597 | 3 |
-| xgboost | core | 8 | balanced | d5|n200|lr0.05 | 0.48 | +3.38 | Y | 1 | fail | +4.84e-04 | -1.46e-03 | 362 | 4 |
-| xgboost | core | 8 | balanced | d5|n200|lr0.1 | 0.46 | +3.30 | N | 1 | fail | -7.28e-06 | -9.80e-04 | 1011 | 2 |
-| xgboost | core | 8 | balanced | d5|n500|lr0.05 | 0.46 | +3.19 | N | 1 | fail | -1.53e-04 | -1.14e-03 | 1028 | 3 |
-| xgboost | core | 8 | balanced | d5|n500|lr0.1 | 0.42 | +3.02 | Y | 1 | fail | -7.09e-04 | -1.05e-03 | 5244 | 1 |
-| xgboost | core | 8 | balanced | d7|n200|lr0.05 | 0.44 | +3.14 | Y | 1 | fail | -5.61e-04 | -1.13e-03 | 2428 | 0 |
-| xgboost | core | 8 | balanced | d7|n200|lr0.1 | 0.46 | +2.82 | Y | 1 | fail | -7.99e-05 | -1.34e-03 | 628 | 3 |
-| xgboost | core | 8 | balanced | d7|n500|lr0.05 | 0.46 | +2.89 | Y | 1 | fail | -3.63e-04 | -1.41e-03 | 787 | 1 |
-| xgboost | core | 8 | balanced | d7|n500|lr0.1 | 0.44 | +2.35 | Y | 1 | fail | -3.31e-04 | -1.09e-03 | 1432 | 2 |
-| xgboost | core | 8 | none | d3|n200|lr0.05 | 0.48 | +3.32 | N | 1 | fail | +2.30e-04 | -6.90e-04 | 1170 | 4 |
-| xgboost | core | 8 | none | d3|n200|lr0.1 | 0.48 | +3.33 | N | 1 | fail | +6.32e-04 | -7.46e-04 | 827 | 5 |
-| xgboost | core | 8 | none | d3|n500|lr0.05 | 0.48 | +3.32 | N | 1 | fail | +1.31e-04 | -9.09e-04 | 1112 | 6 |
-| xgboost | core | 8 | none | d3|n500|lr0.1 | 0.48 | +3.27 | N | 1 | fail | +1.28e-03 | -7.39e-04 | 402 | 6 |
-| xgboost | core | 8 | none | d5|n200|lr0.05 | 0.48 | +3.29 | N | 1 | fail | +7.03e-04 | -1.43e-03 | 396 | 4 |
-| xgboost | core | 8 | none | d5|n200|lr0.1 | 0.44 | +3.05 | N | 1 | fail | -3.12e-04 | -9.24e-04 | 2134 | 3 |
-| xgboost | core | 8 | none | d5|n500|lr0.05 | 0.48 | +3.00 | N | 1 | fail | +1.09e-03 | -6.50e-04 | 474 | 3 |
-| xgboost | core | 8 | none | d5|n500|lr0.1 | 0.44 | +2.72 | Y | 1 | fail | -1.98e-04 | -8.49e-04 | 1757 | 3 |
-| xgboost | core | 8 | none | d7|n200|lr0.05 | 0.48 | +2.92 | N | 1 | fail | -1.82e-04 | -2.25e-03 | 372 | 4 |
-| xgboost | core | 8 | none | d7|n200|lr0.1 | 0.48 | +2.76 | Y | 1 | fail | -9.43e-05 | -2.08e-03 | 362 | 3 |
-| xgboost | core | 8 | none | d7|n500|lr0.05 | 0.48 | +2.57 | Y | 1 | fail | +1.13e-03 | -8.91e-04 | 350 | 5 |
-| xgboost | core | 8 | none | d7|n500|lr0.1 | 0.46 | +2.13 | Y | 1 | fail | +4.00e-04 | -1.04e-03 | 380 | 4 |
-| xgboost | core | 16 | balanced | d3|n200|lr0.05 | 0.48 | +3.05 | N | 1 | fail | +3.62e-04 | -1.24e-03 | 611 | 5 |
-| xgboost | core | 16 | balanced | d3|n200|lr0.1 | 0.48 | +3.00 | N | 1 | fail | +6.62e-04 | -8.12e-04 | 721 | 2 |
-| xgboost | core | 16 | balanced | d3|n500|lr0.05 | 0.48 | +2.98 | N | 1 | fail | +6.91e-05 | -1.17e-03 | 1110 | 5 |
-| xgboost | core | 16 | balanced | d3|n500|lr0.1 | 0.48 | +2.85 | N | 1 | fail | +1.16e-03 | -6.66e-04 | 532 | 5 |
-| xgboost | core | 16 | balanced | d5|n200|lr0.05 | 0.48 | +2.89 | N | 1 | pass | +1.69e-03 | -3.14e-04 | 305 | 2 |
-| xgboost | core | 16 | balanced | d5|n200|lr0.1 | 0.48 | +2.76 | N | 1 | fail | +1.34e-03 | -1.08e-03 | 314 | 3 |
-| xgboost | core | 16 | balanced | d5|n500|lr0.05 | 0.42 | +2.71 | N | 1 | fail | -3.97e-04 | -8.85e-04 | 4051 | 1 |
-| xgboost | core | 16 | balanced | d5|n500|lr0.1 | 0.46 | +2.35 | N | 1 | fail | -1.13e-04 | -1.15e-03 | 1166 | 3 |
-| xgboost | core | 16 | balanced | d7|n200|lr0.05 | 0.48 | +2.66 | N | 1 | fail | -1.87e-04 | -1.98e-03 | 538 | 3 |
-| xgboost | core | 16 | balanced | d7|n200|lr0.1 | 0.46 | +2.38 | N | 1 | fail | -5.57e-04 | -1.45e-03 | 1373 | 1 |
-| xgboost | core | 16 | balanced | d7|n500|lr0.05 | 0.44 | +2.30 | N | 1 | fail | -1.00e-04 | -7.10e-04 | 2598 | 1 |
-| xgboost | core | 16 | balanced | d7|n500|lr0.1 | 0.46 | +1.71 | N | 1 | fail | -3.82e-04 | -1.47e-03 | 941 | 2 |
-| xgboost | core | 16 | none | d3|n200|lr0.05 | 0.50 | +3.06 | N | 1 | fail | +9.68e-04 | -1.28e-03 | 357 | 4 |
-| xgboost | core | 16 | none | d3|n200|lr0.1 | 0.48 | +3.06 | N | 1 | fail | -5.74e-05 | -1.22e-03 | 851 | 4 |
-| xgboost | core | 16 | none | d3|n500|lr0.05 | 0.50 | +3.08 | N | 1 | fail | +6.33e-04 | -1.42e-03 | 416 | 5 |
-| xgboost | core | 16 | none | d3|n500|lr0.1 | 0.48 | +2.86 | N | 1 | fail | +4.15e-04 | -1.96e-03 | 378 | 1 |
-| xgboost | core | 16 | none | d5|n200|lr0.05 | 0.48 | +2.94 | N | 1 | pass | +2.02e-03 | +5.17e-05 | 312 | 2 |
-| xgboost | core | 16 | none | d5|n200|lr0.1 | 0.46 | +2.78 | N | 1 | fail | -4.36e-04 | -1.13e-03 | 2266 | 3 |
-| xgboost | core | 16 | none | d5|n500|lr0.05 | 0.42 | +2.83 | N | 1 | fail | -5.00e-04 | -9.25e-04 | 4389 | 2 |
-| xgboost | core | 16 | none | d5|n500|lr0.1 | 0.48 | +2.47 | N | 1 | pass | +9.51e-04 | -4.63e-04 | 471 | 4 |
-| xgboost | core | 16 | none | d7|n200|lr0.05 | 0.48 | +2.72 | N | 1 | fail | +2.44e-04 | -2.17e-03 | 336 | 4 |
-| xgboost | core | 16 | none | d7|n200|lr0.1 | 0.46 | +2.48 | N | 1 | fail | -5.63e-04 | -1.41e-03 | 1548 | 1 |
-| xgboost | core | 16 | none | d7|n500|lr0.05 | 0.46 | +2.33 | N | 1 | fail | -3.00e-04 | -1.10e-03 | 1641 | 3 |
-| xgboost | core | 16 | none | d7|n500|lr0.1 | 0.48 | +1.84 | N | 1 | fail | +7.86e-04 | -1.07e-03 | 372 | 3 |
-| xgboost | core_added | 1 | balanced | d3|n200|lr0.05 | 0.46 | -2.86 | Y | 1 | fail | +6.32e-04 | -5.83e-04 | 410 | 3 |
-| xgboost | core_added | 1 | balanced | d3|n200|lr0.1 | 0.48 | -3.00 | Y | 1 | pass | +1.35e-03 | +1.26e-04 | 388 | 4 |
-| xgboost | core_added | 1 | balanced | d3|n500|lr0.05 | 0.44 | -3.02 | Y | 1 | pass | +1.18e-04 | -3.59e-04 | 1491 | 4 |
-| xgboost | core_added | 1 | balanced | d3|n500|lr0.1 | 0.46 | -3.30 | Y | 1 | pass | +9.98e-04 | -8.83e-05 | 417 | 4 |
-| xgboost | core_added | 1 | balanced | d5|n200|lr0.05 | 0.44 | -2.87 | Y | 1 | pass | +5.21e-04 | -3.96e-04 | 607 | 3 |
-| xgboost | core_added | 1 | balanced | d5|n200|lr0.1 | 0.48 | -3.12 | Y | 1 | pass | +8.92e-04 | -1.50e-04 | 495 | 3 |
-| xgboost | core_added | 1 | balanced | d5|n500|lr0.05 | 0.46 | -3.11 | Y | 1 | fail | +5.41e-04 | -1.04e-03 | 312 | 3 |
-| xgboost | core_added | 1 | balanced | d5|n500|lr0.1 | 0.42 | -2.95 | Y | 1 | fail | +1.01e-04 | -5.90e-04 | 964 | 4 |
-| xgboost | core_added | 1 | balanced | d7|n200|lr0.05 | 0.44 | -2.99 | Y | 1 | fail | +1.56e-04 | -5.68e-04 | 950 | 3 |
-| xgboost | core_added | 1 | balanced | d7|n200|lr0.1 | 0.44 | -2.86 | Y | 1 | fail | +1.19e-04 | -1.10e-03 | 477 | 2 |
-| xgboost | core_added | 1 | balanced | d7|n500|lr0.05 | 0.44 | -2.55 | Y | 1 | fail | -4.23e-05 | -5.56e-04 | 1562 | 2 |
-| xgboost | core_added | 1 | balanced | d7|n500|lr0.1 | 0.44 | -2.20 | Y | 1 | fail | +8.97e-05 | -6.65e-04 | 764 | 2 |
-| xgboost | core_added | 1 | none | d3|n200|lr0.05 | 0.48 | +0.75 | Y | 1 | fail | +3.62e-04 | -6.19e-04 | 782 | 3 |
-| xgboost | core_added | 1 | none | d3|n200|lr0.1 | 0.56 | +0.73 | Y | 1 | pass | +1.91e-03 | +3.68e-04 | 309 | 4 |
-| xgboost | core_added | 1 | none | d3|n500|lr0.05 | 0.48 | +0.77 | Y | 1 | pass | +9.57e-04 | -3.64e-04 | 397 | 5 |
-| xgboost | core_added | 1 | none | d3|n500|lr0.1 | 0.46 | +0.72 | Y | 1 | pass | +1.80e-03 | +2.20e-04 | 333 | 5 |
-| xgboost | core_added | 1 | none | d5|n200|lr0.05 | 0.52 | +0.68 | Y | 1 | pass | +1.35e-03 | -9.52e-05 | 421 | 3 |
-| xgboost | core_added | 1 | none | d5|n200|lr0.1 | 0.50 | +0.68 | Y | 1 | pass | +1.55e-03 | -2.58e-05 | 338 | 4 |
-| xgboost | core_added | 1 | none | d5|n500|lr0.05 | 0.44 | +0.64 | Y | 1 | pass | +5.57e-04 | -3.59e-04 | 742 | 5 |
-| xgboost | core_added | 1 | none | d5|n500|lr0.1 | 0.50 | +0.45 | Y | 1 | pass | +9.75e-04 | -2.56e-04 | 507 | 2 |
-| xgboost | core_added | 1 | none | d7|n200|lr0.05 | 0.54 | +0.66 | Y | 1 | pass | +1.84e-03 | +3.88e-04 | 389 | 3 |
-| xgboost | core_added | 1 | none | d7|n200|lr0.1 | 0.42 | +0.54 | Y | 1 | fail | -2.54e-04 | -8.12e-04 | 1413 | 2 |
-| xgboost | core_added | 1 | none | d7|n500|lr0.05 | 0.46 | +0.46 | Y | 1 | fail | -6.81e-05 | -6.63e-04 | 1253 | 1 |
-| xgboost | core_added | 1 | none | d7|n500|lr0.1 | 0.42 | +0.35 | Y | 1 | pass | +4.37e-04 | -2.74e-04 | 827 | 3 |
-| xgboost | core_added | 2 | balanced | d3|n200|lr0.05 | 0.48 | -0.75 | Y | 1 | pass | +1.23e-03 | +5.58e-05 | 542 | 3 |
-| xgboost | core_added | 2 | balanced | d3|n200|lr0.1 | 0.46 | -0.75 | Y | 1 | pass | +1.43e-04 | -5.35e-04 | 1130 | 5 |
-| xgboost | core_added | 2 | balanced | d3|n500|lr0.05 | 0.46 | -0.78 | Y | 1 | pass | +6.30e-04 | -2.05e-04 | 846 | 4 |
-| xgboost | core_added | 2 | balanced | d3|n500|lr0.1 | 0.46 | -0.96 | Y | 1 | pass | +1.07e-03 | +1.97e-04 | 660 | 5 |
-| xgboost | core_added | 2 | balanced | d5|n200|lr0.05 | 0.44 | -0.88 | Y | 1 | pass | +4.26e-04 | -3.37e-04 | 847 | 3 |
-| xgboost | core_added | 2 | balanced | d5|n200|lr0.1 | 0.46 | -1.10 | Y | 1 | pass | +9.82e-04 | +6.56e-06 | 532 | 3 |
-| xgboost | core_added | 2 | balanced | d5|n500|lr0.05 | 0.46 | -1.07 | Y | 1 | fail | +1.32e-03 | -6.05e-04 | 304 | 4 |
-| xgboost | core_added | 2 | balanced | d5|n500|lr0.1 | 0.46 | -1.13 | Y | 1 | pass | +1.07e-03 | +7.83e-05 | 562 | 4 |
-| xgboost | core_added | 2 | balanced | d7|n200|lr0.05 | 0.46 | -0.95 | Y | 1 | pass | +6.04e-04 | -3.24e-04 | 665 | 3 |
-| xgboost | core_added | 2 | balanced | d7|n200|lr0.1 | 0.46 | -0.89 | Y | 1 | fail | +6.71e-04 | -6.12e-04 | 359 | 5 |
-| xgboost | core_added | 2 | balanced | d7|n500|lr0.05 | 0.48 | -0.87 | Y | 1 | pass | +8.14e-04 | -2.49e-04 | 509 | 5 |
-| xgboost | core_added | 2 | balanced | d7|n500|lr0.1 | 0.48 | -0.96 | Y | 1 | fail | +3.96e-04 | -1.07e-03 | 390 | 2 |
-| xgboost | core_added | 2 | none | d3|n200|lr0.05 | 0.52 | +1.75 | Y | 1 | pass | +1.43e-03 | +3.26e-04 | 598 | 4 |
-| xgboost | core_added | 2 | none | d3|n200|lr0.1 | 0.46 | +1.76 | Y | 1 | pass | +5.26e-04 | -1.85e-04 | 1284 | 5 |
-| xgboost | core_added | 2 | none | d3|n500|lr0.05 | 0.52 | +1.77 | Y | 1 | pass | +3.71e-03 | +2.16e-03 | 302 | 4 |
-| xgboost | core_added | 2 | none | d3|n500|lr0.1 | 0.46 | +1.68 | Y | 1 | pass | +3.02e-04 | -3.48e-04 | 1241 | 4 |
-| xgboost | core_added | 2 | none | d5|n200|lr0.05 | 0.50 | +1.77 | Y | 1 | pass | +1.72e-03 | +3.74e-04 | 418 | 4 |
-| xgboost | core_added | 2 | none | d5|n200|lr0.1 | 0.48 | +1.64 | Y | 1 | pass | +3.82e-04 | -4.73e-04 | 868 | 6 |
-| xgboost | core_added | 2 | none | d5|n500|lr0.05 | 0.48 | +1.63 | Y | 1 | pass | +3.87e-04 | -4.40e-04 | 867 | 5 |
-| xgboost | core_added | 2 | none | d5|n500|lr0.1 | 0.48 | +1.39 | Y | 1 | pass | +8.17e-04 | -1.03e-04 | 709 | 6 |
-| xgboost | core_added | 2 | none | d7|n200|lr0.05 | 0.48 | +1.66 | Y | 1 | pass | +8.58e-04 | -1.10e-04 | 716 | 5 |
-| xgboost | core_added | 2 | none | d7|n200|lr0.1 | 0.48 | +1.39 | Y | 1 | pass | +8.01e-04 | -4.32e-04 | 477 | 4 |
-| xgboost | core_added | 2 | none | d7|n500|lr0.05 | 0.42 | +1.41 | Y | 1 | fail | -2.74e-04 | -7.74e-04 | 1876 | 4 |
-| xgboost | core_added | 2 | none | d7|n500|lr0.1 | 0.50 | +1.12 | Y | 1 | pass | +1.08e-03 | +6.81e-06 | 538 | 4 |
-| xgboost | core_added | 4 | balanced | d3|n200|lr0.05 | 0.48 | +1.66 | Y | 1 | pass | +5.65e-04 | -3.75e-04 | 718 | 4 |
-| xgboost | core_added | 4 | balanced | d3|n200|lr0.1 | 0.50 | +1.80 | Y | 1 | pass | +1.31e-03 | -2.75e-04 | 352 | 2 |
-| xgboost | core_added | 4 | balanced | d3|n500|lr0.05 | 0.48 | +1.79 | Y | 1 | fail | +5.20e-04 | -1.21e-03 | 478 | 4 |
-| xgboost | core_added | 4 | balanced | d3|n500|lr0.1 | 0.48 | +1.62 | Y | 1 | pass | +1.40e-03 | +6.83e-05 | 505 | 4 |
-| xgboost | core_added | 4 | balanced | d5|n200|lr0.05 | 0.48 | +1.75 | Y | 1 | pass | +9.08e-04 | -2.68e-04 | 711 | 2 |
-| xgboost | core_added | 4 | balanced | d5|n200|lr0.1 | 0.50 | +1.58 | Y | 1 | pass | +1.44e-03 | -1.76e-04 | 312 | 5 |
-| xgboost | core_added | 4 | balanced | d5|n500|lr0.05 | 0.48 | +1.53 | Y | 1 | pass | +1.32e-03 | -1.32e-04 | 496 | 5 |
-| xgboost | core_added | 4 | balanced | d5|n500|lr0.1 | 0.46 | +1.33 | Y | 1 | fail | +3.06e-04 | -9.33e-04 | 533 | 6 |
-| xgboost | core_added | 4 | balanced | d7|n200|lr0.05 | 0.48 | +1.59 | Y | 1 | fail | +2.69e-04 | -7.59e-04 | 816 | 2 |
-| xgboost | core_added | 4 | balanced | d7|n200|lr0.1 | 0.46 | +1.33 | Y | 1 | pass | +9.36e-04 | -6.67e-05 | 751 | 4 |
-| xgboost | core_added | 4 | balanced | d7|n500|lr0.05 | 0.46 | +1.29 | Y | 1 | fail | +2.66e-06 | -8.40e-04 | 868 | 4 |
-| xgboost | core_added | 4 | balanced | d7|n500|lr0.1 | 0.50 | +0.99 | Y | 1 | fail | +8.66e-04 | -8.05e-04 | 336 | 2 |
-| xgboost | core_added | 4 | none | d3|n200|lr0.05 | 0.50 | +2.45 | Y | 1 | pass | +1.69e-03 | +1.64e-04 | 434 | 5 |
-| xgboost | core_added | 4 | none | d3|n200|lr0.1 | 0.50 | +2.57 | Y | 1 | pass | +1.29e-03 | -1.23e-04 | 465 | 4 |
-| xgboost | core_added | 4 | none | d3|n500|lr0.05 | 0.48 | +2.56 | Y | 1 | pass | +1.32e-03 | +1.16e-04 | 537 | 3 |
-| xgboost | core_added | 4 | none | d3|n500|lr0.1 | 0.52 | +2.41 | Y | 1 | pass | +1.39e-03 | -1.38e-04 | 357 | 4 |
-| xgboost | core_added | 4 | none | d5|n200|lr0.05 | 0.52 | +2.57 | Y | 1 | pass | +1.83e-03 | -3.21e-05 | 350 | 5 |
-| xgboost | core_added | 4 | none | d5|n200|lr0.1 | 0.46 | +2.45 | Y | 1 | pass | +8.35e-04 | -2.56e-04 | 847 | 4 |
-| xgboost | core_added | 4 | none | d5|n500|lr0.05 | 0.46 | +2.41 | Y | 1 | pass | +6.21e-04 | -1.32e-04 | 1273 | 3 |
-| xgboost | core_added | 4 | none | d5|n500|lr0.1 | 0.48 | +2.13 | Y | 1 | fail | +7.29e-04 | -6.63e-04 | 387 | 5 |
-| xgboost | core_added | 4 | none | d7|n200|lr0.05 | 0.48 | +2.47 | Y | 1 | pass | +8.51e-04 | -2.01e-04 | 694 | 3 |
-| xgboost | core_added | 4 | none | d7|n200|lr0.1 | 0.48 | +2.15 | Y | 1 | fail | +4.94e-04 | -6.25e-04 | 588 | 4 |
-| xgboost | core_added | 4 | none | d7|n500|lr0.05 | 0.46 | +2.02 | Y | 1 | fail | +2.51e-04 | -5.92e-04 | 965 | 5 |
-| xgboost | core_added | 4 | none | d7|n500|lr0.1 | 0.48 | +1.70 | Y | 1 | fail | +6.98e-04 | -8.68e-04 | 361 | 5 |
-| xgboost | core_added | 8 | balanced | d3|n200|lr0.05 | 0.46 | +4.08 | Y | 1 | pass | +2.19e-04 | -3.67e-04 | 2502 | 3 |
-| xgboost | core_added | 8 | balanced | d3|n200|lr0.1 | 0.48 | +4.00 | Y | 1 | pass | +1.66e-03 | +5.20e-04 | 815 | 4 |
-| xgboost | core_added | 8 | balanced | d3|n500|lr0.05 | 0.50 | +4.08 | Y | 1 | pass | +1.13e-03 | -2.13e-04 | 573 | 5 |
-| xgboost | core_added | 8 | balanced | d3|n500|lr0.1 | 0.48 | +3.95 | Y | 1 | fail | +3.46e-04 | -1.07e-03 | 647 | 4 |
-| xgboost | core_added | 8 | balanced | d5|n200|lr0.05 | 0.48 | +4.15 | Y | 1 | pass | +9.00e-04 | -2.32e-04 | 791 | 5 |
-| xgboost | core_added | 8 | balanced | d5|n200|lr0.1 | 0.50 | +3.87 | Y | 1 | fail | +7.74e-04 | -1.05e-03 | 325 | 5 |
-| xgboost | core_added | 8 | balanced | d5|n500|lr0.05 | 0.48 | +3.88 | Y | 1 | pass | +6.10e-04 | -4.40e-04 | 727 | 5 |
-| xgboost | core_added | 8 | balanced | d5|n500|lr0.1 | 0.48 | +3.42 | Y | 1 | fail | +2.86e-04 | -1.34e-03 | 421 | 4 |
-| xgboost | core_added | 8 | balanced | d7|n200|lr0.05 | 0.48 | +3.74 | Y | 1 | fail | +2.95e-04 | -1.34e-03 | 589 | 5 |
-| xgboost | core_added | 8 | balanced | d7|n200|lr0.1 | 0.48 | +3.39 | Y | 1 | fail | +2.54e-04 | -8.69e-04 | 754 | 3 |
-| xgboost | core_added | 8 | balanced | d7|n500|lr0.05 | 0.48 | +3.42 | Y | 1 | fail | +4.95e-04 | -8.60e-04 | 535 | 4 |
-| xgboost | core_added | 8 | balanced | d7|n500|lr0.1 | 0.48 | +2.82 | Y | 1 | pass | +1.13e-03 | -5.00e-04 | 468 | 4 |
-| xgboost | core_added | 8 | none | d3|n200|lr0.05 | 0.50 | +4.18 | N | 1 | fail | +1.02e-03 | -1.09e-03 | 424 | 5 |
-| xgboost | core_added | 8 | none | d3|n200|lr0.1 | 0.46 | +4.12 | Y | 1 | fail | -2.79e-04 | -8.05e-04 | 2372 | 1 |
-| xgboost | core_added | 8 | none | d3|n500|lr0.05 | 0.48 | +4.04 | Y | 1 | pass | +1.17e-03 | -3.46e-05 | 593 | 3 |
-| xgboost | core_added | 8 | none | d3|n500|lr0.1 | 0.50 | +3.84 | Y | 1 | pass | +1.54e-03 | -1.46e-04 | 355 | 6 |
-| xgboost | core_added | 8 | none | d5|n200|lr0.05 | 0.48 | +4.07 | Y | 1 | fail | +1.35e-05 | -8.75e-04 | 1191 | 3 |
-| xgboost | core_added | 8 | none | d5|n200|lr0.1 | 0.48 | +3.88 | Y | 1 | pass | +1.06e-03 | -1.77e-04 | 677 | 4 |
-| xgboost | core_added | 8 | none | d5|n500|lr0.05 | 0.50 | +3.74 | Y | 1 | pass | +1.35e-03 | -1.36e-04 | 368 | 5 |
-| xgboost | core_added | 8 | none | d5|n500|lr0.1 | 0.46 | +3.35 | Y | 1 | pass | +1.62e-05 | -5.49e-04 | 2088 | 1 |
-| xgboost | core_added | 8 | none | d7|n200|lr0.05 | 0.50 | +3.72 | Y | 1 | pass | +1.62e-03 | +1.29e-04 | 449 | 6 |
-| xgboost | core_added | 8 | none | d7|n200|lr0.1 | 0.50 | +3.29 | Y | 1 | fail | +1.56e-03 | -6.13e-04 | 322 | 5 |
-| xgboost | core_added | 8 | none | d7|n500|lr0.05 | 0.46 | +3.31 | Y | 1 | fail | -7.94e-05 | -7.84e-04 | 1428 | 4 |
-| xgboost | core_added | 8 | none | d7|n500|lr0.1 | 0.48 | +2.68 | Y | 1 | fail | +2.92e-04 | -1.34e-03 | 468 | 3 |
-| xgboost | core_added | 16 | balanced | d3|n200|lr0.05 | 0.48 | +3.94 | Y | 1 | pass | +6.94e-04 | -3.38e-04 | 952 | 5 |
-| xgboost | core_added | 16 | balanced | d3|n200|lr0.1 | 0.50 | +3.73 | Y | 1 | pass | +2.97e-03 | +3.43e-05 | 323 | 2 |
-| xgboost | core_added | 16 | balanced | d3|n500|lr0.05 | 0.50 | +3.76 | Y | 1 | pass | +3.78e-03 | +1.81e-03 | 346 | 4 |
-| xgboost | core_added | 16 | balanced | d3|n500|lr0.1 | 0.50 | +3.46 | N | 1 | pass | +2.60e-03 | +7.76e-04 | 473 | 4 |
-| xgboost | core_added | 16 | balanced | d5|n200|lr0.05 | 0.48 | +3.74 | Y | 1 | fail | +4.24e-04 | -6.80e-04 | 944 | 5 |
-| xgboost | core_added | 16 | balanced | d5|n200|lr0.1 | 0.48 | +3.39 | Y | 1 | pass | +1.72e-03 | +1.43e-04 | 523 | 5 |
-| xgboost | core_added | 16 | balanced | d5|n500|lr0.05 | 0.48 | +3.27 | N | 1 | fail | +1.21e-03 | -7.06e-04 | 630 | 5 |
-| xgboost | core_added | 16 | balanced | d5|n500|lr0.1 | 0.50 | +3.01 | N | 1 | pass | +1.84e-03 | +1.89e-05 | 369 | 4 |
-| xgboost | core_added | 16 | balanced | d7|n200|lr0.05 | 0.50 | +3.37 | Y | 1 | fail | +1.35e-03 | -6.83e-04 | 371 | 3 |
-| xgboost | core_added | 16 | balanced | d7|n200|lr0.1 | 0.46 | +3.00 | N | 1 | fail | -1.17e-04 | -8.29e-04 | 1735 | 3 |
-| xgboost | core_added | 16 | balanced | d7|n500|lr0.05 | 0.50 | +2.96 | Y | 1 | pass | +3.21e-03 | +3.64e-04 | 323 | 2 |
-| xgboost | core_added | 16 | balanced | d7|n500|lr0.1 | 0.48 | +2.38 | N | 1 | fail | +1.31e-03 | -6.41e-04 | 452 | 2 |
-| xgboost | core_added | 16 | none | d3|n200|lr0.05 | 0.50 | +4.03 | N | 1 | pass | +1.53e-03 | -1.56e-04 | 449 | 4 |
-| xgboost | core_added | 16 | none | d3|n200|lr0.1 | 0.50 | +3.94 | N | 1 | pass | +2.91e-03 | +8.59e-04 | 358 | 4 |
-| xgboost | core_added | 16 | none | d3|n500|lr0.05 | 0.50 | +3.87 | N | 1 | pass | +3.45e-03 | +7.88e-04 | 418 | 6 |
-| xgboost | core_added | 16 | none | d3|n500|lr0.1 | 0.50 | +3.71 | N | 1 | pass | +2.73e-03 | +9.83e-04 | 452 | 5 |
-| xgboost | core_added | 16 | none | d5|n200|lr0.05 | 0.48 | +3.65 | Y | 1 | pass | +1.46e-03 | -7.84e-05 | 720 | 4 |
-| xgboost | core_added | 16 | none | d5|n200|lr0.1 | 0.48 | +3.43 | N | 1 | fail | +6.36e-04 | -6.07e-04 | 721 | 2 |
-| xgboost | core_added | 16 | none | d5|n500|lr0.05 | 0.50 | +3.41 | N | 1 | fail | +8.00e-04 | -1.33e-03 | 386 | 3 |
-| xgboost | core_added | 16 | none | d5|n500|lr0.1 | 0.46 | +3.12 | N | 1 | fail | +1.43e-04 | -8.15e-04 | 1190 | 5 |
-| xgboost | core_added | 16 | none | d7|n200|lr0.05 | 0.50 | +3.28 | N | 1 | pass | +1.16e-03 | -3.33e-04 | 521 | 3 |
-| xgboost | core_added | 16 | none | d7|n200|lr0.1 | 0.50 | +3.08 | N | 1 | fail | +8.80e-04 | -1.07e-03 | 342 | 4 |
-| xgboost | core_added | 16 | none | d7|n500|lr0.05 | 0.50 | +2.94 | N | 1 | fail | +8.74e-04 | -6.36e-04 | 412 | 3 |
-| xgboost | core_added | 16 | none | d7|n500|lr0.1 | 0.46 | +2.57 | N | 1 | fail | +4.57e-05 | -8.11e-04 | 1632 | 1 |
+**2026-07-14 leak-fix:** the in-sample fallback fold (fold 1) is EXCLUDED from the decisive G5 (expectancy, CI, 300-trade floor) and the G4 fold tally; it remains a flagged G3 diagnostic and OOS calibration-training data. G4 folds are the OOS folds only; a fold with <30 trades is uninformative and cannot count (30-floor harmonized from the regime clause). 'trades' and '+folds' are OOS-only. G4 needs >=5 informative positive folds.
+
+| model | feat | h | weight | hp | best p* | G1 pp | G3 | G3 in-sample folds | G5 verdict | mean net | CI low | OOS trades | +folds | inf | G4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| lightgbm | core | 1 | balanced | d3|n200|lr0.05 | 0.36 | -3.18 | Y | 1 | fail | -5.56e-04 | -1.21e-03 | 805 | 1 | 5 | N |
+| lightgbm | core | 1 | balanced | d3|n200|lr0.1 | 0.38 | -3.43 | Y | 1 | fail | -2.32e-04 | -9.44e-04 | 580 | 0 | 4 | N |
+| lightgbm | core | 1 | balanced | d3|n500|lr0.05 | 0.36 | -3.41 | Y | 1 | fail | -3.31e-04 | -9.12e-04 | 832 | 3 | 5 | N |
+| lightgbm | core | 1 | balanced | d3|n500|lr0.1 | 0.36 | -3.66 | Y | 1 | fail | -1.49e-04 | -8.90e-04 | 530 | 1 | 4 | N |
+| lightgbm | core | 1 | balanced | d5|n200|lr0.05 | 0.36 | -3.41 | Y | 1 | fail | -4.18e-04 | -1.07e-03 | 692 | 2 | 5 | N |
+| lightgbm | core | 1 | balanced | d5|n200|lr0.1 | 0.34 | -3.37 | Y | 1 | fail | -3.58e-04 | -7.79e-04 | 1163 | 2 | 5 | N |
+| lightgbm | core | 1 | balanced | d5|n500|lr0.05 | 0.34 | -3.34 | Y | 1 | fail | -4.64e-04 | -9.65e-04 | 1062 | 0 | 5 | N |
+| lightgbm | core | 1 | balanced | d5|n500|lr0.1 | 0.34 | -3.33 | Y | 1 | fail | -6.89e-04 | -1.20e-03 | 869 | 1 | 5 | N |
+| lightgbm | core | 1 | balanced | d7|n200|lr0.05 | 0.34 | -3.41 | Y | 1 | fail | -4.67e-04 | -9.10e-04 | 1258 | 1 | 5 | N |
+| lightgbm | core | 1 | balanced | d7|n200|lr0.1 | 0.36 | -3.40 | Y | 1 | fail | -4.86e-04 | -1.53e-03 | 329 | 1 | 4 | N |
+| lightgbm | core | 1 | balanced | d7|n500|lr0.05 | 0.34 | -3.41 | Y | 1 | fail | -5.02e-04 | -1.11e-03 | 630 | 1 | 5 | N |
+| lightgbm | core | 1 | balanced | d7|n500|lr0.1 | 0.34 | -3.14 | Y | 1 | fail | -2.90e-04 | -1.13e-03 | 432 | 0 | 4 | N |
+| lightgbm | core | 1 | none | d3|n200|lr0.05 | 0.42 | +0.65 | Y | 1 | fail | +8.21e-06 | -1.24e-03 | 335 | 1 | 3 | N |
+| lightgbm | core | 1 | none | d3|n200|lr0.1 | 0.40 | +0.57 | Y | 1 | fail | -6.04e-04 | -1.42e-03 | 604 | 2 | 5 | N |
+| lightgbm | core | 1 | none | d3|n500|lr0.05 | 0.40 | +0.55 | Y | 1 | fail | -7.73e-04 | -1.75e-03 | 453 | 1 | 3 | N |
+| lightgbm | core | 1 | none | d3|n500|lr0.1 | 0.40 | +0.48 | Y | 1 | fail | -3.35e-04 | -1.13e-03 | 526 | 0 | 2 | N |
+| lightgbm | core | 1 | none | d5|n200|lr0.05 | 0.40 | +0.60 | Y | 1 | fail | -8.70e-04 | -1.66e-03 | 657 | 1 | 4 | N |
+| lightgbm | core | 1 | none | d5|n200|lr0.1 | 0.40 | +0.47 | Y | 1 | fail | -4.54e-04 | -1.40e-03 | 464 | 1 | 3 | N |
+| lightgbm | core | 1 | none | d5|n500|lr0.05 | 0.38 | +0.45 | Y | 1 | fail | -9.40e-04 | -1.50e-03 | 1088 | 1 | 5 | N |
+| lightgbm | core | 1 | none | d5|n500|lr0.1 | 0.38 | +0.34 | Y | 1 | fail | -2.75e-04 | -1.01e-03 | 602 | 0 | 3 | N |
+| lightgbm | core | 1 | none | d7|n200|lr0.05 | 0.40 | +0.57 | Y | 1 | fail | -7.77e-04 | -1.63e-03 | 583 | 0 | 3 | N |
+| lightgbm | core | 1 | none | d7|n200|lr0.1 | 0.38 | +0.45 | Y | 1 | fail | -7.15e-04 | -1.19e-03 | 1103 | 1 | 3 | N |
+| lightgbm | core | 1 | none | d7|n500|lr0.05 | 0.38 | +0.41 | Y | 1 | fail | -9.35e-04 | -1.42e-03 | 1080 | 1 | 4 | N |
+| lightgbm | core | 1 | none | d7|n500|lr0.1 | 0.36 | +0.22 | Y | 1 | fail | -6.24e-04 | -1.44e-03 | 439 | 1 | 3 | N |
+| lightgbm | core | 2 | balanced | d3|n200|lr0.05 | 0.42 | -1.22 | Y | 1 | fail | -1.86e-04 | -1.18e-03 | 633 | 1 | 4 | N |
+| lightgbm | core | 2 | balanced | d3|n200|lr0.1 | 0.42 | -1.36 | Y | 1 | fail | -3.11e-04 | -1.63e-03 | 376 | 2 | 4 | N |
+| lightgbm | core | 2 | balanced | d3|n500|lr0.05 | 0.38 | -1.45 | Y | 1 | fail | -6.61e-04 | -1.21e-03 | 1349 | 0 | 5 | N |
+| lightgbm | core | 2 | balanced | d3|n500|lr0.1 | 0.40 | -1.49 | Y | 1 | fail | -4.52e-04 | -1.54e-03 | 423 | 2 | 4 | N |
+| lightgbm | core | 2 | balanced | d5|n200|lr0.05 | 0.40 | -1.27 | Y | 1 | fail | +4.63e-05 | -6.54e-04 | 709 | 1 | 4 | N |
+| lightgbm | core | 2 | balanced | d5|n200|lr0.1 | 0.42 | -1.54 | Y | 1 | fail | -5.41e-04 | -1.88e-03 | 315 | 0 | 3 | N |
+| lightgbm | core | 2 | balanced | d5|n500|lr0.05 | 0.34 | -1.48 | Y | 1 | fail | -8.52e-04 | -1.08e-03 | 4404 | 0 | 5 | N |
+| lightgbm | core | 2 | balanced | d5|n500|lr0.1 | 0.38 | -1.66 | Y | 1 | fail | -5.76e-04 | -1.18e-03 | 769 | 0 | 5 | N |
+| lightgbm | core | 2 | balanced | d7|n200|lr0.05 | 0.42 | -1.42 | Y | 1 | fail | -4.65e-04 | -1.62e-03 | 344 | 2 | 4 | N |
+| lightgbm | core | 2 | balanced | d7|n200|lr0.1 | 0.36 | -1.64 | Y | 1 | fail | -8.88e-04 | -1.48e-03 | 1230 | 0 | 5 | N |
+| lightgbm | core | 2 | balanced | d7|n500|lr0.05 | 0.38 | -1.54 | Y | 1 | fail | -6.77e-04 | -1.62e-03 | 414 | 0 | 4 | N |
+| lightgbm | core | 2 | balanced | d7|n500|lr0.1 | 0.36 | -1.75 | Y | 1 | fail | -6.08e-04 | -1.40e-03 | 673 | 1 | 5 | N |
+| lightgbm | core | 2 | none | d3|n200|lr0.05 | 0.42 | +1.59 | Y | 1 | fail | -5.67e-04 | -1.34e-03 | 910 | 1 | 5 | N |
+| lightgbm | core | 2 | none | d3|n200|lr0.1 | 0.44 | +1.52 | Y | 1 | fail | +3.97e-04 | -1.02e-03 | 364 | 2 | 3 | N |
+| lightgbm | core | 2 | none | d3|n500|lr0.05 | 0.44 | +1.48 | Y | 1 | pass | +1.05e-03 | -4.45e-04 | 315 | 2 | 3 | N |
+| lightgbm | core | 2 | none | d3|n500|lr0.1 | 0.38 | +1.38 | Y | 1 | fail | -5.98e-04 | -1.01e-03 | 1960 | 1 | 5 | N |
+| lightgbm | core | 2 | none | d5|n200|lr0.05 | 0.44 | +1.46 | Y | 1 | fail | -3.61e-04 | -1.85e-03 | 315 | 2 | 3 | N |
+| lightgbm | core | 2 | none | d5|n200|lr0.1 | 0.44 | +1.32 | Y | 1 | fail | -1.26e-04 | -1.10e-03 | 586 | 0 | 4 | N |
+| lightgbm | core | 2 | none | d5|n500|lr0.05 | 0.40 | +1.31 | Y | 1 | fail | -7.27e-04 | -1.28e-03 | 1339 | 1 | 5 | N |
+| lightgbm | core | 2 | none | d5|n500|lr0.1 | 0.38 | +1.08 | Y | 1 | fail | -7.70e-04 | -1.39e-03 | 1010 | 2 | 5 | N |
+| lightgbm | core | 2 | none | d7|n200|lr0.05 | 0.44 | +1.41 | Y | 1 | fail | -7.21e-04 | -1.68e-03 | 619 | 1 | 4 | N |
+| lightgbm | core | 2 | none | d7|n200|lr0.1 | 0.44 | +1.25 | Y | 1 | fail | -2.72e-04 | -1.53e-03 | 308 | 0 | 2 | N |
+| lightgbm | core | 2 | none | d7|n500|lr0.05 | 0.44 | +1.20 | Y | 1 | fail | -4.75e-04 | -1.77e-03 | 349 | 0 | 3 | N |
+| lightgbm | core | 2 | none | d7|n500|lr0.1 | 0.38 | +1.00 | Y | 1 | fail | -2.72e-04 | -1.06e-03 | 743 | 1 | 5 | N |
+| lightgbm | core | 4 | balanced | d3|n200|lr0.05 | 0.44 | +1.18 | Y | 1 | fail | +1.73e-04 | -1.38e-03 | 402 | 2 | 4 | N |
+| lightgbm | core | 4 | balanced | d3|n200|lr0.1 | 0.44 | +1.12 | Y | 1 | pass | +1.67e-03 | +9.31e-05 | 317 | 3 | 4 | N |
+| lightgbm | core | 4 | balanced | d3|n500|lr0.05 | 0.44 | +1.06 | Y | 1 | pass | +1.04e-03 | -4.42e-04 | 325 | 2 | 4 | N |
+| lightgbm | core | 4 | balanced | d3|n500|lr0.1 | 0.40 | +0.81 | Y | 1 | fail | -6.19e-04 | -1.16e-03 | 1583 | 1 | 5 | N |
+| lightgbm | core | 4 | balanced | d5|n200|lr0.05 | 0.40 | +0.96 | Y | 1 | fail | -2.60e-04 | -8.09e-04 | 1359 | 2 | 5 | N |
+| lightgbm | core | 4 | balanced | d5|n200|lr0.1 | 0.44 | +0.75 | Y | 1 | fail | -1.88e-04 | -1.36e-03 | 315 | 1 | 3 | N |
+| lightgbm | core | 4 | balanced | d5|n500|lr0.05 | 0.42 | +0.78 | Y | 1 | fail | +1.53e-04 | -7.57e-04 | 543 | 0 | 5 | N |
+| lightgbm | core | 4 | balanced | d5|n500|lr0.1 | 0.40 | +0.42 | Y | 1 | fail | -3.96e-04 | -1.16e-03 | 786 | 2 | 5 | N |
+| lightgbm | core | 4 | balanced | d7|n200|lr0.05 | 0.42 | +0.91 | Y | 1 | fail | +1.74e-04 | -7.88e-04 | 598 | 3 | 5 | N |
+| lightgbm | core | 4 | balanced | d7|n200|lr0.1 | 0.42 | +0.66 | Y | 1 | fail | -1.71e-05 | -1.29e-03 | 370 | 2 | 4 | N |
+| lightgbm | core | 4 | balanced | d7|n500|lr0.05 | 0.40 | +0.63 | Y | 1 | fail | -7.85e-04 | -1.43e-03 | 1179 | 1 | 5 | N |
+| lightgbm | core | 4 | balanced | d7|n500|lr0.1 | 0.40 | +0.31 | Y | 1 | fail | -4.40e-04 | -1.63e-03 | 385 | 3 | 5 | N |
+| lightgbm | core | 4 | none | d3|n200|lr0.05 | 0.46 | +2.09 | Y | 1 | pass | +6.67e-04 | -5.22e-04 | 423 | 4 | 4 | N |
+| lightgbm | core | 4 | none | d3|n200|lr0.1 | 0.46 | +1.93 | Y | 1 | pass | +1.04e-03 | -3.48e-04 | 399 | 3 | 4 | N |
+| lightgbm | core | 4 | none | d3|n500|lr0.05 | 0.46 | +1.86 | Y | 1 | pass | +1.15e-03 | -1.53e-04 | 329 | 2 | 3 | N |
+| lightgbm | core | 4 | none | d3|n500|lr0.1 | 0.42 | +1.78 | Y | 1 | fail | -1.40e-04 | -8.86e-04 | 1015 | 3 | 5 | N |
+| lightgbm | core | 4 | none | d5|n200|lr0.05 | 0.46 | +1.88 | Y | 1 | fail | +1.52e-04 | -1.16e-03 | 374 | 0 | 2 | N |
+| lightgbm | core | 4 | none | d5|n200|lr0.1 | 0.44 | +1.72 | Y | 1 | fail | -4.37e-04 | -1.72e-03 | 455 | 2 | 4 | N |
+| lightgbm | core | 4 | none | d5|n500|lr0.05 | 0.42 | +1.72 | Y | 1 | fail | -5.71e-04 | -1.25e-03 | 954 | 2 | 5 | N |
+| lightgbm | core | 4 | none | d5|n500|lr0.1 | 0.42 | +1.38 | Y | 1 | fail | -3.24e-04 | -1.27e-03 | 663 | 1 | 4 | N |
+| lightgbm | core | 4 | none | d7|n200|lr0.05 | 0.44 | +1.89 | Y | 1 | fail | -3.96e-04 | -1.39e-03 | 603 | 0 | 3 | N |
+| lightgbm | core | 4 | none | d7|n200|lr0.1 | 0.42 | +1.64 | Y | 1 | fail | -5.61e-04 | -1.34e-03 | 899 | 2 | 5 | N |
+| lightgbm | core | 4 | none | d7|n500|lr0.05 | 0.42 | +1.61 | Y | 1 | fail | -3.59e-04 | -1.17e-03 | 938 | 4 | 5 | N |
+| lightgbm | core | 4 | none | d7|n500|lr0.1 | 0.40 | +1.22 | Y | 1 | fail | -8.72e-04 | -1.34e-03 | 1705 | 2 | 5 | N |
+| lightgbm | core | 8 | balanced | d3|n200|lr0.05 | 0.44 | +3.43 | Y | 1 | fail | -5.02e-04 | -1.28e-03 | 1188 | 2 | 5 | N |
+| lightgbm | core | 8 | balanced | d3|n200|lr0.1 | 0.46 | +3.36 | Y | 1 | fail | +6.24e-04 | -8.89e-04 | 307 | 3 | 4 | N |
+| lightgbm | core | 8 | balanced | d3|n500|lr0.05 | 0.46 | +3.38 | Y | 1 | fail | +4.59e-04 | -9.97e-04 | 433 | 2 | 4 | N |
+| lightgbm | core | 8 | balanced | d3|n500|lr0.1 | 0.44 | +3.15 | N | 1 | fail | -1.22e-05 | -8.18e-04 | 912 | 1 | 5 | N |
+| lightgbm | core | 8 | balanced | d5|n200|lr0.05 | 0.46 | +3.28 | Y | 1 | fail | +1.10e-04 | -1.39e-03 | 393 | 3 | 4 | N |
+| lightgbm | core | 8 | balanced | d5|n200|lr0.1 | 0.46 | +3.10 | Y | 1 | fail | -1.43e-04 | -1.60e-03 | 323 | 2 | 4 | N |
+| lightgbm | core | 8 | balanced | d5|n500|lr0.05 | 0.44 | +3.13 | Y | 1 | fail | -2.14e-04 | -1.03e-03 | 1019 | 1 | 5 | N |
+| lightgbm | core | 8 | balanced | d5|n500|lr0.1 | 0.44 | +2.79 | Y | 1 | fail | -5.14e-04 | -1.76e-03 | 581 | 1 | 4 | N |
+| lightgbm | core | 8 | balanced | d7|n200|lr0.05 | 0.46 | +3.35 | Y | 1 | fail | +2.48e-04 | -1.09e-03 | 460 | 2 | 4 | N |
+| lightgbm | core | 8 | balanced | d7|n200|lr0.1 | 0.46 | +3.19 | Y | 1 | fail | +7.83e-04 | -7.41e-04 | 325 | 1 | 4 | N |
+| lightgbm | core | 8 | balanced | d7|n500|lr0.05 | 0.44 | +3.01 | Y | 1 | fail | +6.53e-05 | -9.03e-04 | 626 | 3 | 4 | N |
+| lightgbm | core | 8 | balanced | d7|n500|lr0.1 | 0.40 | +2.78 | Y | 1 | fail | -9.02e-04 | -1.24e-03 | 4034 | 1 | 5 | N |
+| lightgbm | core | 8 | none | d3|n200|lr0.05 | 0.48 | +3.32 | N | 1 | fail | -2.51e-04 | -1.88e-03 | 366 | 1 | 2 | N |
+| lightgbm | core | 8 | none | d3|n200|lr0.1 | 0.46 | +3.17 | N | 1 | fail | -1.10e-04 | -1.05e-03 | 625 | 1 | 4 | N |
+| lightgbm | core | 8 | none | d3|n500|lr0.05 | 0.44 | +3.23 | N | 1 | fail | -6.64e-04 | -1.25e-03 | 1626 | 1 | 5 | N |
+| lightgbm | core | 8 | none | d3|n500|lr0.1 | 0.46 | +3.07 | N | 1 | fail | +2.86e-04 | -8.68e-04 | 557 | 2 | 2 | N |
+| lightgbm | core | 8 | none | d5|n200|lr0.05 | 0.44 | +3.17 | N | 1 | fail | -6.20e-04 | -1.28e-03 | 1525 | 1 | 5 | N |
+| lightgbm | core | 8 | none | d5|n200|lr0.1 | 0.46 | +2.94 | N | 1 | fail | -1.41e-04 | -1.51e-03 | 357 | 0 | 2 | N |
+| lightgbm | core | 8 | none | d5|n500|lr0.05 | 0.44 | +2.84 | N | 1 | fail | -4.18e-04 | -1.07e-03 | 1279 | 1 | 4 | N |
+| lightgbm | core | 8 | none | d5|n500|lr0.1 | 0.44 | +2.49 | Y | 1 | fail | -7.70e-04 | -1.53e-03 | 777 | 1 | 3 | N |
+| lightgbm | core | 8 | none | d7|n200|lr0.05 | 0.42 | +3.14 | N | 1 | fail | -7.69e-04 | -1.18e-03 | 3292 | 0 | 5 | N |
+| lightgbm | core | 8 | none | d7|n200|lr0.1 | 0.46 | +2.92 | N | 1 | fail | -5.27e-04 | -1.85e-03 | 388 | 0 | 2 | N |
+| lightgbm | core | 8 | none | d7|n500|lr0.05 | 0.42 | +2.81 | N | 1 | fail | -7.80e-04 | -1.23e-03 | 2701 | 0 | 5 | N |
+| lightgbm | core | 8 | none | d7|n500|lr0.1 | 0.42 | +2.41 | Y | 1 | fail | -6.39e-04 | -1.09e-03 | 2144 | 0 | 5 | N |
+| lightgbm | core | 16 | balanced | d3|n200|lr0.05 | 0.48 | +3.03 | N | 1 | fail | +5.24e-04 | -1.38e-03 | 372 | 2 | 4 | N |
+| lightgbm | core | 16 | balanced | d3|n200|lr0.1 | 0.42 | +2.96 | N | 1 | fail | -4.16e-04 | -9.31e-04 | 2692 | 0 | 5 | N |
+| lightgbm | core | 16 | balanced | d3|n500|lr0.05 | 0.48 | +2.92 | N | 1 | fail | -5.77e-04 | -2.14e-03 | 445 | 2 | 4 | N |
+| lightgbm | core | 16 | balanced | d3|n500|lr0.1 | 0.46 | +2.69 | N | 1 | fail | -2.58e-05 | -1.23e-03 | 715 | 1 | 4 | N |
+| lightgbm | core | 16 | balanced | d5|n200|lr0.05 | 0.46 | +2.97 | N | 1 | fail | -3.88e-04 | -1.42e-03 | 954 | 2 | 5 | N |
+| lightgbm | core | 16 | balanced | d5|n200|lr0.1 | 0.44 | +2.65 | N | 1 | fail | -4.85e-04 | -1.28e-03 | 1503 | 2 | 5 | N |
+| lightgbm | core | 16 | balanced | d5|n500|lr0.05 | 0.46 | +2.57 | N | 1 | fail | +3.05e-04 | -9.90e-04 | 648 | 2 | 5 | N |
+| lightgbm | core | 16 | balanced | d5|n500|lr0.1 | 0.44 | +2.13 | N | 1 | fail | -8.66e-04 | -1.59e-03 | 1476 | 2 | 5 | N |
+| lightgbm | core | 16 | balanced | d7|n200|lr0.05 | 0.42 | +2.86 | N | 1 | fail | -7.23e-04 | -1.25e-03 | 2735 | 0 | 5 | N |
+| lightgbm | core | 16 | balanced | d7|n200|lr0.1 | 0.42 | +2.56 | N | 1 | fail | -5.77e-04 | -1.08e-03 | 2970 | 1 | 5 | N |
+| lightgbm | core | 16 | balanced | d7|n500|lr0.05 | 0.46 | +2.60 | N | 1 | fail | +1.63e-04 | -1.41e-03 | 638 | 2 | 4 | N |
+| lightgbm | core | 16 | balanced | d7|n500|lr0.1 | 0.44 | +2.10 | N | 1 | fail | -3.24e-04 | -9.88e-04 | 1438 | 1 | 5 | N |
+| lightgbm | core | 16 | none | d3|n200|lr0.05 | 0.48 | +3.03 | N | 1 | fail | +1.30e-04 | -2.16e-03 | 346 | 1 | 3 | N |
+| lightgbm | core | 16 | none | d3|n200|lr0.1 | 0.48 | +3.04 | N | 1 | fail | +7.85e-04 | -6.17e-04 | 451 | 1 | 3 | N |
+| lightgbm | core | 16 | none | d3|n500|lr0.05 | 0.46 | +3.02 | N | 1 | fail | -6.57e-04 | -1.47e-03 | 1278 | 1 | 5 | N |
+| lightgbm | core | 16 | none | d3|n500|lr0.1 | 0.48 | +2.81 | N | 1 | fail | -1.60e-04 | -2.16e-03 | 330 | 0 | 2 | N |
+| lightgbm | core | 16 | none | d5|n200|lr0.05 | 0.46 | +3.04 | N | 1 | fail | -4.95e-04 | -1.51e-03 | 969 | 1 | 4 | N |
+| lightgbm | core | 16 | none | d5|n200|lr0.1 | 0.44 | +2.73 | N | 1 | fail | -8.78e-04 | -1.53e-03 | 1950 | 1 | 5 | N |
+| lightgbm | core | 16 | none | d5|n500|lr0.05 | 0.46 | +2.75 | N | 1 | fail | -4.05e-04 | -1.40e-03 | 1038 | 0 | 2 | N |
+| lightgbm | core | 16 | none | d5|n500|lr0.1 | 0.42 | +2.33 | N | 1 | fail | -8.76e-04 | -1.36e-03 | 2813 | 1 | 5 | N |
+| lightgbm | core | 16 | none | d7|n200|lr0.05 | 0.44 | +2.88 | N | 1 | fail | -6.12e-04 | -1.19e-03 | 2059 | 2 | 5 | N |
+| lightgbm | core | 16 | none | d7|n200|lr0.1 | 0.44 | +2.71 | N | 1 | fail | -5.05e-04 | -1.33e-03 | 1716 | 2 | 5 | N |
+| lightgbm | core | 16 | none | d7|n500|lr0.05 | 0.44 | +2.58 | N | 1 | fail | -9.14e-04 | -1.62e-03 | 1623 | 1 | 5 | N |
+| lightgbm | core | 16 | none | d7|n500|lr0.1 | 0.36 | +2.16 | N | 1 | fail | -9.10e-04 | -1.19e-03 | 7069 | 0 | 5 | N |
+| lightgbm | core_added | 1 | balanced | d3|n200|lr0.05 | 0.42 | -3.03 | Y | 1 | fail | -1.73e-04 | -1.09e-03 | 364 | 1 | 3 | N |
+| lightgbm | core_added | 1 | balanced | d3|n200|lr0.1 | 0.38 | -3.13 | Y | 1 | fail | -4.41e-04 | -9.64e-04 | 953 | 1 | 5 | N |
+| lightgbm | core_added | 1 | balanced | d3|n500|lr0.05 | 0.40 | -3.15 | Y | 1 | fail | -2.50e-05 | -1.08e-03 | 314 | 2 | 3 | N |
+| lightgbm | core_added | 1 | balanced | d3|n500|lr0.1 | 0.38 | -3.38 | Y | 1 | fail | -4.29e-04 | -9.81e-04 | 744 | 2 | 5 | N |
+| lightgbm | core_added | 1 | balanced | d5|n200|lr0.05 | 0.36 | -3.12 | Y | 1 | fail | -5.01e-04 | -9.09e-04 | 1438 | 1 | 5 | N |
+| lightgbm | core_added | 1 | balanced | d5|n200|lr0.1 | 0.38 | -3.16 | Y | 1 | fail | -2.74e-04 | -9.14e-04 | 650 | 2 | 4 | N |
+| lightgbm | core_added | 1 | balanced | d5|n500|lr0.05 | 0.36 | -3.13 | Y | 1 | fail | -2.62e-04 | -8.29e-04 | 850 | 2 | 5 | N |
+| lightgbm | core_added | 1 | balanced | d5|n500|lr0.1 | 0.34 | -3.07 | Y | 1 | fail | -5.00e-04 | -9.37e-04 | 1120 | 1 | 5 | N |
+| lightgbm | core_added | 1 | balanced | d7|n200|lr0.05 | 0.38 | -3.16 | Y | 1 | fail | -4.39e-04 | -1.05e-03 | 644 | 2 | 5 | N |
+| lightgbm | core_added | 1 | balanced | d7|n200|lr0.1 | 0.34 | -3.17 | Y | 1 | fail | -4.25e-04 | -8.81e-04 | 1076 | 2 | 5 | N |
+| lightgbm | core_added | 1 | balanced | d7|n500|lr0.05 | 0.36 | -2.98 | Y | 1 | fail | +1.11e-04 | -8.06e-04 | 388 | 3 | 5 | N |
+| lightgbm | core_added | 1 | balanced | d7|n500|lr0.1 | 0.38 | -2.83 | Y | 1 | fail | -4.01e-04 | -1.25e-03 | 367 | 0 | 2 | N |
+| lightgbm | core_added | 1 | none | d3|n200|lr0.05 | 0.42 | +0.73 | Y | 1 | fail | -4.46e-04 | -1.10e-03 | 790 | 2 | 4 | N |
+| lightgbm | core_added | 1 | none | d3|n200|lr0.1 | 0.44 | +0.72 | Y | 1 | fail | -1.41e-04 | -8.43e-04 | 662 | 1 | 2 | N |
+| lightgbm | core_added | 1 | none | d3|n500|lr0.05 | 0.44 | +0.73 | Y | 1 | fail | -4.63e-05 | -8.56e-04 | 604 | 1 | 2 | N |
+| lightgbm | core_added | 1 | none | d3|n500|lr0.1 | 0.40 | +0.59 | Y | 1 | fail | -3.81e-04 | -9.28e-04 | 962 | 3 | 5 | N |
+| lightgbm | core_added | 1 | none | d5|n200|lr0.05 | 0.46 | +0.68 | Y | 1 | fail | +1.22e-04 | -1.09e-03 | 304 | 1 | 2 | N |
+| lightgbm | core_added | 1 | none | d5|n200|lr0.1 | 0.42 | +0.64 | Y | 1 | fail | -1.65e-04 | -7.54e-04 | 822 | 3 | 5 | N |
+| lightgbm | core_added | 1 | none | d5|n500|lr0.05 | 0.44 | +0.58 | Y | 1 | fail | +2.45e-04 | -7.30e-04 | 383 | 2 | 3 | N |
+| lightgbm | core_added | 1 | none | d5|n500|lr0.1 | 0.40 | +0.38 | Y | 1 | fail | -6.02e-06 | -7.34e-04 | 513 | 1 | 3 | N |
+| lightgbm | core_added | 1 | none | d7|n200|lr0.05 | 0.42 | +0.69 | Y | 1 | fail | +1.02e-04 | -1.09e-03 | 352 | 1 | 2 | N |
+| lightgbm | core_added | 1 | none | d7|n200|lr0.1 | 0.40 | +0.56 | Y | 1 | fail | -5.48e-04 | -1.42e-03 | 514 | 1 | 3 | N |
+| lightgbm | core_added | 1 | none | d7|n500|lr0.05 | 0.42 | +0.60 | Y | 1 | fail | +3.47e-04 | -6.33e-04 | 387 | 2 | 3 | N |
+| lightgbm | core_added | 1 | none | d7|n500|lr0.1 | 0.34 | +0.36 | Y | 1 | fail | -8.87e-04 | -1.25e-03 | 1827 | 0 | 5 | N |
+| lightgbm | core_added | 2 | balanced | d3|n200|lr0.05 | 0.40 | -0.80 | Y | 1 | fail | -2.71e-04 | -7.94e-04 | 1423 | 1 | 5 | N |
+| lightgbm | core_added | 2 | balanced | d3|n200|lr0.1 | 0.40 | -0.86 | Y | 1 | fail | -2.29e-04 | -7.88e-04 | 1115 | 1 | 5 | N |
+| lightgbm | core_added | 2 | balanced | d3|n500|lr0.05 | 0.42 | -0.90 | Y | 1 | fail | -2.79e-04 | -1.31e-03 | 329 | 1 | 4 | N |
+| lightgbm | core_added | 2 | balanced | d3|n500|lr0.1 | 0.40 | -1.06 | Y | 1 | fail | -4.11e-04 | -8.94e-04 | 1337 | 2 | 5 | N |
+| lightgbm | core_added | 2 | balanced | d5|n200|lr0.05 | 0.40 | -0.89 | Y | 1 | fail | -3.99e-04 | -8.56e-04 | 1286 | 2 | 5 | N |
+| lightgbm | core_added | 2 | balanced | d5|n200|lr0.1 | 0.42 | -1.01 | Y | 1 | fail | -1.24e-04 | -8.84e-04 | 536 | 3 | 4 | N |
+| lightgbm | core_added | 2 | balanced | d5|n500|lr0.05 | 0.42 | -1.16 | Y | 1 | fail | +1.57e-04 | -1.05e-03 | 317 | 2 | 3 | N |
+| lightgbm | core_added | 2 | balanced | d5|n500|lr0.1 | 0.40 | -1.29 | Y | 1 | fail | -3.63e-04 | -1.01e-03 | 704 | 2 | 5 | N |
+| lightgbm | core_added | 2 | balanced | d7|n200|lr0.05 | 0.40 | -0.85 | Y | 1 | fail | -5.39e-04 | -1.09e-03 | 1101 | 0 | 4 | N |
+| lightgbm | core_added | 2 | balanced | d7|n200|lr0.1 | 0.42 | -1.02 | Y | 1 | fail | +2.82e-04 | -8.87e-04 | 305 | 1 | 3 | N |
+| lightgbm | core_added | 2 | balanced | d7|n500|lr0.05 | 0.42 | -1.00 | Y | 1 | fail | -8.35e-05 | -9.91e-04 | 478 | 2 | 4 | N |
+| lightgbm | core_added | 2 | balanced | d7|n500|lr0.1 | 0.38 | -1.07 | Y | 1 | fail | -5.59e-04 | -1.01e-03 | 1301 | 1 | 5 | N |
+| lightgbm | core_added | 2 | none | d3|n200|lr0.05 | 0.44 | +1.79 | Y | 1 | fail | -2.87e-04 | -1.02e-03 | 912 | 0 | 5 | N |
+| lightgbm | core_added | 2 | none | d3|n200|lr0.1 | 0.40 | +1.74 | Y | 1 | fail | -3.12e-04 | -7.95e-04 | 1697 | 2 | 5 | N |
+| lightgbm | core_added | 2 | none | d3|n500|lr0.05 | 0.42 | +1.74 | Y | 1 | fail | -6.70e-05 | -7.32e-04 | 1050 | 2 | 5 | N |
+| lightgbm | core_added | 2 | none | d3|n500|lr0.1 | 0.46 | +1.62 | Y | 1 | fail | +2.72e-04 | -9.47e-04 | 304 | 1 | 2 | N |
+| lightgbm | core_added | 2 | none | d5|n200|lr0.05 | 0.42 | +1.76 | Y | 1 | fail | -3.65e-04 | -1.06e-03 | 997 | 2 | 4 | N |
+| lightgbm | core_added | 2 | none | d5|n200|lr0.1 | 0.42 | +1.63 | Y | 1 | fail | -1.36e-05 | -8.37e-04 | 652 | 2 | 4 | N |
+| lightgbm | core_added | 2 | none | d5|n500|lr0.05 | 0.44 | +1.57 | Y | 1 | fail | +2.16e-04 | -7.69e-04 | 456 | 2 | 3 | N |
+| lightgbm | core_added | 2 | none | d5|n500|lr0.1 | 0.42 | +1.20 | Y | 1 | fail | -4.72e-05 | -9.71e-04 | 501 | 2 | 4 | N |
+| lightgbm | core_added | 2 | none | d7|n200|lr0.05 | 0.42 | +1.69 | Y | 1 | fail | -1.37e-04 | -7.51e-04 | 1019 | 3 | 5 | N |
+| lightgbm | core_added | 2 | none | d7|n200|lr0.1 | 0.44 | +1.57 | Y | 1 | fail | +1.05e-04 | -1.15e-03 | 334 | 1 | 2 | N |
+| lightgbm | core_added | 2 | none | d7|n500|lr0.05 | 0.46 | +1.52 | Y | 1 | fail | +1.17e-04 | -9.13e-04 | 375 | 1 | 2 | N |
+| lightgbm | core_added | 2 | none | d7|n500|lr0.1 | 0.44 | +1.25 | Y | 1 | fail | -1.15e-04 | -1.28e-03 | 338 | 1 | 2 | N |
+| lightgbm | core_added | 4 | balanced | d3|n200|lr0.05 | 0.44 | +1.79 | Y | 1 | fail | -1.51e-04 | -1.17e-03 | 579 | 3 | 5 | N |
+| lightgbm | core_added | 4 | balanced | d3|n200|lr0.1 | 0.44 | +1.60 | Y | 1 | pass | +1.51e-03 | -2.12e-05 | 302 | 3 | 4 | N |
+| lightgbm | core_added | 4 | balanced | d3|n500|lr0.05 | 0.44 | +1.70 | Y | 1 | fail | +7.64e-05 | -1.19e-03 | 330 | 3 | 4 | N |
+| lightgbm | core_added | 4 | balanced | d3|n500|lr0.1 | 0.44 | +1.47 | Y | 1 | fail | -4.20e-04 | -1.60e-03 | 385 | 2 | 4 | N |
+| lightgbm | core_added | 4 | balanced | d5|n200|lr0.05 | 0.42 | +1.68 | Y | 1 | pass | +4.06e-04 | -2.69e-04 | 814 | 3 | 5 | N |
+| lightgbm | core_added | 4 | balanced | d5|n200|lr0.1 | 0.44 | +1.42 | Y | 1 | fail | +5.86e-04 | -6.94e-04 | 342 | 0 | 3 | N |
+| lightgbm | core_added | 4 | balanced | d5|n500|lr0.05 | 0.42 | +1.28 | Y | 1 | fail | -1.28e-04 | -1.14e-03 | 422 | 1 | 4 | N |
+| lightgbm | core_added | 4 | balanced | d5|n500|lr0.1 | 0.42 | +0.99 | Y | 1 | fail | +7.36e-05 | -9.27e-04 | 417 | 3 | 5 | N |
+| lightgbm | core_added | 4 | balanced | d7|n200|lr0.05 | 0.42 | +1.52 | Y | 1 | pass | +2.94e-04 | -5.17e-04 | 770 | 3 | 5 | N |
+| lightgbm | core_added | 4 | balanced | d7|n200|lr0.1 | 0.40 | +1.58 | Y | 1 | fail | -3.33e-04 | -9.00e-04 | 1536 | 3 | 5 | N |
+| lightgbm | core_added | 4 | balanced | d7|n500|lr0.05 | 0.42 | +1.37 | Y | 1 | fail | +9.53e-05 | -6.16e-04 | 789 | 2 | 5 | N |
+| lightgbm | core_added | 4 | balanced | d7|n500|lr0.1 | 0.42 | +1.06 | Y | 1 | fail | -7.13e-05 | -9.01e-04 | 639 | 1 | 5 | N |
+| lightgbm | core_added | 4 | none | d3|n200|lr0.05 | 0.46 | +2.57 | Y | 1 | fail | +7.12e-04 | -6.05e-04 | 363 | 3 | 4 | N |
+| lightgbm | core_added | 4 | none | d3|n200|lr0.1 | 0.44 | +2.56 | Y | 1 | fail | -1.73e-04 | -8.25e-04 | 1228 | 2 | 5 | N |
+| lightgbm | core_added | 4 | none | d3|n500|lr0.05 | 0.42 | +2.54 | Y | 1 | fail | -2.56e-04 | -7.45e-04 | 1833 | 3 | 5 | N |
+| lightgbm | core_added | 4 | none | d3|n500|lr0.1 | 0.44 | +2.35 | Y | 1 | fail | -2.31e-04 | -1.07e-03 | 654 | 2 | 5 | N |
+| lightgbm | core_added | 4 | none | d5|n200|lr0.05 | 0.42 | +2.54 | Y | 1 | fail | -2.01e-04 | -7.33e-04 | 1671 | 3 | 5 | N |
+| lightgbm | core_added | 4 | none | d5|n200|lr0.1 | 0.44 | +2.28 | Y | 1 | fail | +2.22e-04 | -6.63e-04 | 727 | 5 | 5 | Y |
+| lightgbm | core_added | 4 | none | d5|n500|lr0.05 | 0.44 | +2.33 | Y | 1 | fail | +2.17e-04 | -8.12e-04 | 492 | 2 | 3 | N |
+| lightgbm | core_added | 4 | none | d5|n500|lr0.1 | 0.44 | +1.92 | Y | 1 | fail | +4.08e-05 | -1.04e-03 | 390 | 0 | 2 | N |
+| lightgbm | core_added | 4 | none | d7|n200|lr0.05 | 0.42 | +2.52 | Y | 1 | fail | -1.15e-04 | -6.58e-04 | 1748 | 2 | 5 | N |
+| lightgbm | core_added | 4 | none | d7|n200|lr0.1 | 0.44 | +2.33 | Y | 1 | fail | +5.44e-04 | -6.13e-04 | 452 | 3 | 4 | N |
+| lightgbm | core_added | 4 | none | d7|n500|lr0.05 | 0.42 | +2.23 | Y | 1 | fail | -1.96e-04 | -7.80e-04 | 1347 | 3 | 5 | N |
+| lightgbm | core_added | 4 | none | d7|n500|lr0.1 | 0.42 | +1.76 | Y | 1 | pass | +1.42e-04 | -4.56e-04 | 1091 | 2 | 5 | N |
+| lightgbm | core_added | 8 | balanced | d3|n200|lr0.05 | 0.48 | +4.11 | Y | 1 | pass | +1.12e-03 | -4.13e-04 | 348 | 4 | 4 | N |
+| lightgbm | core_added | 8 | balanced | d3|n200|lr0.1 | 0.46 | +4.03 | Y | 1 | fail | +8.48e-05 | -6.75e-04 | 854 | 2 | 5 | N |
+| lightgbm | core_added | 8 | balanced | d3|n500|lr0.05 | 0.42 | +4.01 | Y | 1 | fail | -4.87e-04 | -9.46e-04 | 2501 | 0 | 5 | N |
+| lightgbm | core_added | 8 | balanced | d3|n500|lr0.1 | 0.46 | +3.86 | Y | 1 | fail | +1.04e-04 | -9.61e-04 | 677 | 2 | 4 | N |
+| lightgbm | core_added | 8 | balanced | d5|n200|lr0.05 | 0.46 | +4.00 | Y | 1 | fail | +1.72e-04 | -5.94e-04 | 1074 | 3 | 5 | N |
+| lightgbm | core_added | 8 | balanced | d5|n200|lr0.1 | 0.46 | +3.73 | Y | 1 | fail | -1.43e-04 | -8.88e-04 | 932 | 3 | 5 | N |
+| lightgbm | core_added | 8 | balanced | d5|n500|lr0.05 | 0.44 | +3.62 | Y | 1 | fail | -3.79e-04 | -9.89e-04 | 1421 | 2 | 5 | N |
+| lightgbm | core_added | 8 | balanced | d5|n500|lr0.1 | 0.46 | +3.19 | Y | 1 | fail | -2.27e-04 | -1.30e-03 | 448 | 1 | 2 | N |
+| lightgbm | core_added | 8 | balanced | d7|n200|lr0.05 | 0.48 | +4.01 | Y | 1 | fail | -1.07e-04 | -1.41e-03 | 414 | 3 | 4 | N |
+| lightgbm | core_added | 8 | balanced | d7|n200|lr0.1 | 0.46 | +3.58 | Y | 1 | fail | -3.51e-04 | -1.20e-03 | 926 | 4 | 5 | N |
+| lightgbm | core_added | 8 | balanced | d7|n500|lr0.05 | 0.46 | +3.62 | Y | 1 | fail | +1.65e-04 | -7.73e-04 | 676 | 3 | 5 | N |
+| lightgbm | core_added | 8 | balanced | d7|n500|lr0.1 | 0.44 | +3.13 | N | 1 | fail | -5.64e-04 | -1.18e-03 | 1174 | 2 | 5 | N |
+| lightgbm | core_added | 8 | none | d3|n200|lr0.05 | 0.48 | +4.07 | N | 1 | fail | -3.73e-04 | -1.66e-03 | 487 | 2 | 4 | N |
+| lightgbm | core_added | 8 | none | d3|n200|lr0.1 | 0.44 | +4.12 | Y | 1 | fail | -5.33e-04 | -1.09e-03 | 1970 | 2 | 5 | N |
+| lightgbm | core_added | 8 | none | d3|n500|lr0.05 | 0.48 | +4.00 | Y | 1 | fail | +5.40e-04 | -8.12e-04 | 368 | 2 | 3 | N |
+| lightgbm | core_added | 8 | none | d3|n500|lr0.1 | 0.46 | +3.77 | Y | 1 | fail | -7.76e-04 | -1.50e-03 | 1130 | 0 | 2 | N |
+| lightgbm | core_added | 8 | none | d5|n200|lr0.05 | 0.48 | +4.04 | Y | 1 | fail | -1.40e-04 | -1.63e-03 | 438 | 1 | 3 | N |
+| lightgbm | core_added | 8 | none | d5|n200|lr0.1 | 0.46 | +3.63 | Y | 1 | fail | -4.84e-04 | -1.14e-03 | 1261 | 0 | 2 | N |
+| lightgbm | core_added | 8 | none | d5|n500|lr0.05 | 0.42 | +3.56 | Y | 1 | fail | -5.40e-04 | -9.56e-04 | 3026 | 0 | 5 | N |
+| lightgbm | core_added | 8 | none | d5|n500|lr0.1 | 0.46 | +3.03 | Y | 1 | fail | -7.01e-04 | -1.86e-03 | 540 | 0 | 2 | N |
+| lightgbm | core_added | 8 | none | d7|n200|lr0.05 | 0.46 | +3.90 | Y | 1 | fail | -4.16e-05 | -7.66e-04 | 1130 | 1 | 5 | N |
+| lightgbm | core_added | 8 | none | d7|n200|lr0.1 | 0.46 | +3.53 | Y | 1 | fail | +1.34e-04 | -9.32e-04 | 718 | 2 | 4 | N |
+| lightgbm | core_added | 8 | none | d7|n500|lr0.05 | 0.48 | +3.38 | Y | 1 | pass | +9.05e-04 | -2.98e-04 | 349 | 1 | 2 | N |
+| lightgbm | core_added | 8 | none | d7|n500|lr0.1 | 0.42 | +2.96 | N | 1 | fail | -7.94e-04 | -1.23e-03 | 2626 | 1 | 5 | N |
+| lightgbm | core_added | 16 | balanced | d3|n200|lr0.05 | 0.48 | +3.79 | Y | 1 | pass | +1.54e-03 | -3.04e-04 | 337 | 3 | 4 | N |
+| lightgbm | core_added | 16 | balanced | d3|n200|lr0.1 | 0.48 | +3.72 | N | 1 | pass | +1.06e-03 | -4.62e-04 | 349 | 4 | 4 | N |
+| lightgbm | core_added | 16 | balanced | d3|n500|lr0.05 | 0.46 | +3.64 | N | 1 | pass | +1.10e-03 | -3.42e-04 | 650 | 5 | 5 | Y |
+| lightgbm | core_added | 16 | balanced | d3|n500|lr0.1 | 0.46 | +3.44 | N | 1 | fail | +1.73e-04 | -8.39e-04 | 715 | 3 | 5 | N |
+| lightgbm | core_added | 16 | balanced | d5|n200|lr0.05 | 0.46 | +3.63 | Y | 1 | fail | +5.72e-04 | -5.82e-04 | 645 | 3 | 4 | N |
+| lightgbm | core_added | 16 | balanced | d5|n200|lr0.1 | 0.46 | +3.32 | N | 1 | fail | -3.18e-04 | -1.53e-03 | 701 | 1 | 5 | N |
+| lightgbm | core_added | 16 | balanced | d5|n500|lr0.05 | 0.46 | +3.27 | N | 1 | fail | -5.59e-04 | -1.69e-03 | 646 | 1 | 5 | N |
+| lightgbm | core_added | 16 | balanced | d5|n500|lr0.1 | 0.44 | +2.75 | N | 1 | fail | -5.84e-04 | -1.28e-03 | 1361 | 2 | 5 | N |
+| lightgbm | core_added | 16 | balanced | d7|n200|lr0.05 | 0.44 | +3.52 | N | 1 | fail | -9.38e-05 | -9.38e-04 | 1619 | 2 | 5 | N |
+| lightgbm | core_added | 16 | balanced | d7|n200|lr0.1 | 0.44 | +3.21 | N | 1 | fail | -3.86e-04 | -1.27e-03 | 1306 | 1 | 5 | N |
+| lightgbm | core_added | 16 | balanced | d7|n500|lr0.05 | 0.44 | +3.05 | N | 1 | fail | -6.82e-04 | -1.38e-03 | 2014 | 1 | 5 | N |
+| lightgbm | core_added | 16 | balanced | d7|n500|lr0.1 | 0.46 | +2.53 | Y | 1 | fail | +4.76e-05 | -1.19e-03 | 610 | 2 | 3 | N |
+| lightgbm | core_added | 16 | none | d3|n200|lr0.05 | 0.48 | +3.99 | N | 1 | fail | +2.25e-04 | -1.60e-03 | 367 | 3 | 3 | N |
+| lightgbm | core_added | 16 | none | d3|n200|lr0.1 | 0.46 | +3.85 | N | 1 | fail | -2.80e-04 | -1.32e-03 | 943 | 4 | 5 | N |
+| lightgbm | core_added | 16 | none | d3|n500|lr0.05 | 0.44 | +3.91 | N | 1 | fail | -3.48e-04 | -9.55e-04 | 2017 | 3 | 5 | N |
+| lightgbm | core_added | 16 | none | d3|n500|lr0.1 | 0.38 | +3.59 | N | 1 | fail | -6.41e-04 | -9.80e-04 | 5780 | 0 | 5 | N |
+| lightgbm | core_added | 16 | none | d5|n200|lr0.05 | 0.46 | +3.74 | N | 1 | fail | -1.51e-04 | -1.11e-03 | 1149 | 1 | 5 | N |
+| lightgbm | core_added | 16 | none | d5|n200|lr0.1 | 0.44 | +3.42 | N | 1 | fail | -1.78e-04 | -9.02e-04 | 1559 | 0 | 5 | N |
+| lightgbm | core_added | 16 | none | d5|n500|lr0.05 | 0.46 | +3.32 | N | 1 | fail | -3.29e-04 | -1.74e-03 | 420 | 1 | 2 | N |
+| lightgbm | core_added | 16 | none | d5|n500|lr0.1 | 0.48 | +2.89 | N | 1 | fail | -1.42e-04 | -1.65e-03 | 317 | 1 | 2 | N |
+| lightgbm | core_added | 16 | none | d7|n200|lr0.05 | 0.48 | +3.59 | N | 1 | fail | +3.31e-04 | -1.10e-03 | 336 | 1 | 2 | N |
+| lightgbm | core_added | 16 | none | d7|n200|lr0.1 | 0.44 | +3.18 | N | 1 | fail | -4.16e-04 | -1.28e-03 | 1325 | 1 | 5 | N |
+| lightgbm | core_added | 16 | none | d7|n500|lr0.05 | 0.46 | +3.14 | N | 1 | fail | -1.84e-04 | -1.45e-03 | 670 | 2 | 2 | N |
+| lightgbm | core_added | 16 | none | d7|n500|lr0.1 | 0.44 | +2.68 | N | 1 | fail | -4.97e-04 | -1.17e-03 | 1449 | 3 | 5 | N |
+| random_forest | core | 1 | balanced | d3|n200 | 0.40 | -2.71 | N | 1 | fail | -4.15e-04 | -1.09e-03 | 732 | 1 | 4 | N |
+| random_forest | core | 1 | balanced | d3|n500 | 0.38 | -2.52 | N | 1 | fail | -7.46e-04 | -1.30e-03 | 902 | 1 | 4 | N |
+| random_forest | core | 1 | balanced | d5|n200 | 0.38 | -2.96 | Y | 1 | fail | -5.04e-04 | -1.12e-03 | 859 | 1 | 5 | N |
+| random_forest | core | 1 | balanced | d5|n500 | 0.40 | -2.92 | Y | 1 | fail | -2.04e-04 | -1.16e-03 | 459 | 1 | 4 | N |
+| random_forest | core | 1 | balanced | d7|n200 | 0.40 | -3.11 | Y | 1 | fail | +4.35e-04 | -6.54e-04 | 333 | 4 | 4 | N |
+| random_forest | core | 1 | balanced | d7|n500 | 0.38 | -3.15 | Y | 1 | fail | -6.25e-04 | -1.10e-03 | 1049 | 1 | 5 | N |
+| random_forest | core | 1 | none | d3|n200 | 0.40 | +0.29 | Y | 1 | fail | -8.75e-04 | -1.23e-03 | 1704 | 1 | 3 | N |
+| random_forest | core | 1 | none | d3|n500 | 0.42 | +0.30 | Y | 1 | fail | -8.09e-04 | -1.83e-03 | 390 | 0 | 2 | N |
+| random_forest | core | 1 | none | d5|n200 | 0.42 | +0.49 | Y | 1 | fail | -4.70e-04 | -1.11e-03 | 841 | 0 | 3 | N |
+| random_forest | core | 1 | none | d5|n500 | 0.40 | +0.48 | Y | 1 | fail | -6.97e-04 | -1.20e-03 | 1119 | 0 | 3 | N |
+| random_forest | core | 1 | none | d7|n200 | 0.42 | +0.61 | Y | 1 | fail | -7.49e-04 | -1.28e-03 | 1158 | 0 | 3 | N |
+| random_forest | core | 1 | none | d7|n500 | 0.42 | +0.58 | Y | 1 | fail | -8.34e-04 | -1.37e-03 | 1086 | 0 | 3 | N |
+| random_forest | core | 2 | balanced | d3|n200 | 0.42 | -2.10 | N | 1 | fail | -7.92e-04 | -1.29e-03 | 1277 | 1 | 5 | N |
+| random_forest | core | 2 | balanced | d3|n500 | 0.38 | -2.03 | N | 1 | fail | -7.19e-04 | -1.13e-03 | 1749 | 0 | 5 | N |
+| random_forest | core | 2 | balanced | d5|n200 | 0.44 | -1.49 | Y | 1 | fail | -1.44e-05 | -9.82e-04 | 550 | 1 | 4 | N |
+| random_forest | core | 2 | balanced | d5|n500 | 0.46 | -1.53 | Y | 1 | fail | -3.93e-04 | -1.61e-03 | 417 | 1 | 4 | N |
+| random_forest | core | 2 | balanced | d7|n200 | 0.44 | -1.17 | Y | 1 | fail | -5.93e-04 | -1.68e-03 | 501 | 2 | 4 | N |
+| random_forest | core | 2 | balanced | d7|n500 | 0.44 | -1.30 | Y | 1 | fail | -3.37e-04 | -1.19e-03 | 657 | 0 | 4 | N |
+| random_forest | core | 2 | none | d3|n200 | 0.46 | +1.07 | Y | 1 | fail | -8.10e-04 | -1.44e-03 | 798 | 1 | 2 | N |
+| random_forest | core | 2 | none | d3|n500 | 0.42 | +1.07 | Y | 1 | fail | -7.77e-04 | -1.16e-03 | 1956 | 0 | 3 | N |
+| random_forest | core | 2 | none | d5|n200 | 0.44 | +1.35 | Y | 1 | fail | -5.54e-04 | -1.09e-03 | 1177 | 3 | 5 | N |
+| random_forest | core | 2 | none | d5|n500 | 0.48 | +1.36 | Y | 1 | fail | -4.50e-04 | -1.69e-03 | 343 | 0 | 1 | N |
+| random_forest | core | 2 | none | d7|n200 | 0.44 | +1.51 | Y | 1 | fail | -1.33e-04 | -7.97e-04 | 1187 | 2 | 5 | N |
+| random_forest | core | 2 | none | d7|n500 | 0.48 | +1.47 | Y | 1 | fail | +1.63e-04 | -1.07e-03 | 330 | 0 | 2 | N |
+| random_forest | core | 4 | balanced | d3|n200 | 0.46 | -0.10 | N | 1 | fail | -7.56e-04 | -1.78e-03 | 585 | 1 | 4 | N |
+| random_forest | core | 4 | balanced | d3|n500 | 0.44 | +0.02 | N | 1 | fail | -2.87e-04 | -9.29e-04 | 1113 | 0 | 5 | N |
+| random_forest | core | 4 | balanced | d5|n200 | 0.46 | +0.65 | N | 1 | fail | +9.49e-05 | -1.03e-03 | 530 | 1 | 4 | N |
+| random_forest | core | 4 | balanced | d5|n500 | 0.44 | +0.71 | Y | 1 | fail | +5.33e-05 | -9.35e-04 | 659 | 2 | 5 | N |
+| random_forest | core | 4 | balanced | d7|n200 | 0.46 | +0.96 | Y | 1 | fail | +1.42e-04 | -1.28e-03 | 314 | 1 | 4 | N |
+| random_forest | core | 4 | balanced | d7|n500 | 0.42 | +0.97 | Y | 1 | fail | -7.95e-04 | -1.44e-03 | 1372 | 2 | 5 | N |
+| random_forest | core | 4 | none | d3|n200 | 0.44 | +0.85 | Y | 1 | fail | -9.03e-04 | -1.48e-03 | 1338 | 1 | 5 | N |
+| random_forest | core | 4 | none | d3|n500 | 0.48 | +0.92 | N | 1 | fail | -7.55e-05 | -1.20e-03 | 447 | 1 | 2 | N |
+| random_forest | core | 4 | none | d5|n200 | 0.46 | +1.46 | N | 1 | fail | -3.12e-04 | -1.28e-03 | 576 | 1 | 4 | N |
+| random_forest | core | 4 | none | d5|n500 | 0.46 | +1.42 | N | 1 | fail | -3.89e-05 | -1.16e-03 | 556 | 1 | 4 | N |
+| random_forest | core | 4 | none | d7|n200 | 0.44 | +1.68 | Y | 1 | fail | -4.55e-04 | -1.12e-03 | 1179 | 2 | 5 | N |
+| random_forest | core | 4 | none | d7|n500 | 0.44 | +1.69 | Y | 1 | fail | -4.45e-04 | -1.20e-03 | 1039 | 3 | 5 | N |
+| random_forest | core | 8 | balanced | d3|n200 | 0.46 | +2.56 | N | 1 | fail | +8.74e-04 | -7.71e-04 | 350 | 2 | 4 | N |
+| random_forest | core | 8 | balanced | d3|n500 | 0.48 | +2.57 | N | 1 | fail | +5.59e-04 | -1.39e-03 | 330 | 2 | 4 | N |
+| random_forest | core | 8 | balanced | d5|n200 | 0.46 | +3.05 | N | 1 | fail | -6.99e-04 | -1.70e-03 | 776 | 2 | 4 | N |
+| random_forest | core | 8 | balanced | d5|n500 | 0.44 | +3.06 | N | 1 | fail | -6.88e-04 | -1.39e-03 | 1351 | 1 | 5 | N |
+| random_forest | core | 8 | balanced | d7|n200 | 0.46 | +3.30 | N | 1 | fail | +1.04e-04 | -9.26e-04 | 748 | 1 | 5 | N |
+| random_forest | core | 8 | balanced | d7|n500 | 0.46 | +3.30 | N | 1 | fail | -3.26e-04 | -1.31e-03 | 751 | 3 | 5 | N |
+| random_forest | core | 8 | none | d3|n200 | 0.48 | +1.89 | N | 1 | fail | -6.44e-04 | -2.49e-03 | 386 | 0 | 2 | N |
+| random_forest | core | 8 | none | d3|n500 | 0.46 | +1.97 | N | 1 | fail | -5.26e-04 | -1.67e-03 | 644 | 1 | 5 | N |
+| random_forest | core | 8 | none | d5|n200 | 0.44 | +2.75 | N | 1 | fail | -8.88e-04 | -1.36e-03 | 2230 | 0 | 5 | N |
+| random_forest | core | 8 | none | d5|n500 | 0.48 | +2.72 | N | 1 | fail | -2.25e-04 | -1.91e-03 | 300 | 1 | 1 | N |
+| random_forest | core | 8 | none | d7|n200 | 0.46 | +3.09 | N | 1 | fail | -8.09e-04 | -1.65e-03 | 997 | 0 | 4 | N |
+| random_forest | core | 8 | none | d7|n500 | 0.46 | +3.05 | N | 1 | fail | -4.62e-04 | -1.45e-03 | 836 | 1 | 4 | N |
+| random_forest | core | 16 | balanced | d3|n200 | 0.46 | +2.45 | N | 1 | fail | +1.22e-04 | -9.77e-04 | 949 | 3 | 5 | N |
+| random_forest | core | 16 | balanced | d3|n500 | 0.48 | +2.40 | N | 1 | fail | -6.19e-04 | -2.40e-03 | 322 | 0 | 4 | N |
+| random_forest | core | 16 | balanced | d5|n200 | 0.46 | +2.66 | N | 1 | fail | -6.35e-04 | -1.60e-03 | 1109 | 1 | 5 | N |
+| random_forest | core | 16 | balanced | d5|n500 | 0.40 | +2.65 | N | 1 | fail | -7.12e-04 | -1.20e-03 | 3285 | 0 | 5 | N |
+| random_forest | core | 16 | balanced | d7|n200 | 0.48 | +2.99 | N | 1 | fail | -5.68e-05 | -1.79e-03 | 402 | 1 | 4 | N |
+| random_forest | core | 16 | balanced | d7|n500 | 0.48 | +2.98 | N | 1 | fail | -1.03e-04 | -1.70e-03 | 413 | 2 | 4 | N |
+| random_forest | core | 16 | none | d3|n200 | 0.50 | +2.34 | N | 1 | fail | +1.05e-03 | -5.59e-04 | 326 | 1 | 2 | N |
+| random_forest | core | 16 | none | d3|n500 | 0.48 | +2.16 | N | 1 | fail | -7.76e-04 | -2.28e-03 | 691 | 1 | 3 | N |
+| random_forest | core | 16 | none | d5|n200 | 0.48 | +2.88 | N | 1 | fail | -6.78e-04 | -2.38e-03 | 368 | 1 | 4 | N |
+| random_forest | core | 16 | none | d5|n500 | 0.40 | +2.84 | N | 1 | fail | -8.81e-04 | -1.33e-03 | 4033 | 1 | 5 | N |
+| random_forest | core | 16 | none | d7|n200 | 0.44 | +3.08 | N | 1 | fail | -6.56e-04 | -1.36e-03 | 1959 | 0 | 5 | N |
+| random_forest | core | 16 | none | d7|n500 | 0.46 | +3.10 | N | 1 | fail | -8.70e-04 | -1.64e-03 | 1516 | 2 | 5 | N |
+| random_forest | core_added | 1 | balanced | d3|n200 | 0.36 | -3.27 | N | 1 | fail | -9.93e-04 | -1.24e-03 | 2924 | 0 | 5 | N |
+| random_forest | core_added | 1 | balanced | d3|n500 | 0.36 | -3.16 | N | 1 | fail | -9.41e-04 | -1.17e-03 | 3157 | 0 | 5 | N |
+| random_forest | core_added | 1 | balanced | d5|n200 | 0.40 | -2.75 | Y | 1 | fail | -5.74e-04 | -1.33e-03 | 616 | 1 | 4 | N |
+| random_forest | core_added | 1 | balanced | d5|n500 | 0.40 | -2.88 | Y | 1 | fail | -6.25e-04 | -1.05e-03 | 1479 | 1 | 5 | N |
+| random_forest | core_added | 1 | balanced | d7|n200 | 0.38 | -3.03 | Y | 1 | fail | -7.80e-04 | -1.20e-03 | 1471 | 0 | 5 | N |
+| random_forest | core_added | 1 | balanced | d7|n500 | 0.38 | -2.94 | Y | 1 | fail | -6.90e-04 | -9.91e-04 | 2411 | 1 | 5 | N |
+| random_forest | core_added | 1 | none | d3|n200 | 0.42 | +0.17 | Y | 1 | fail | -1.00e-03 | -1.43e-03 | 1027 | 0 | 1 | N |
+| random_forest | core_added | 1 | none | d3|n500 | 0.42 | +0.20 | Y | 1 | fail | -7.72e-04 | -1.26e-03 | 988 | 0 | 1 | N |
+| random_forest | core_added | 1 | none | d5|n200 | 0.46 | +0.41 | Y | 1 | fail | -4.99e-04 | -1.54e-03 | 396 | 0 | 2 | N |
+| random_forest | core_added | 1 | none | d5|n500 | 0.48 | +0.41 | Y | 1 | fail | -2.98e-04 | -1.34e-03 | 398 | 0 | 2 | N |
+| random_forest | core_added | 1 | none | d7|n200 | 0.46 | +0.55 | Y | 1 | fail | -3.87e-04 | -1.46e-03 | 416 | 1 | 3 | N |
+| random_forest | core_added | 1 | none | d7|n500 | 0.46 | +0.56 | Y | 1 | fail | -7.87e-05 | -1.26e-03 | 397 | 2 | 3 | N |
+| random_forest | core_added | 2 | balanced | d3|n200 | 0.40 | -2.55 | N | 1 | fail | -8.07e-04 | -1.22e-03 | 1734 | 0 | 5 | N |
+| random_forest | core_added | 2 | balanced | d3|n500 | 0.44 | -2.37 | N | 1 | fail | -4.21e-04 | -1.41e-03 | 474 | 0 | 1 | N |
+| random_forest | core_added | 2 | balanced | d5|n200 | 0.42 | -1.60 | N | 1 | fail | -5.62e-04 | -1.07e-03 | 1300 | 1 | 5 | N |
+| random_forest | core_added | 2 | balanced | d5|n500 | 0.42 | -1.62 | N | 1 | fail | -6.57e-04 | -1.12e-03 | 1386 | 1 | 5 | N |
+| random_forest | core_added | 2 | balanced | d7|n200 | 0.44 | -1.07 | Y | 1 | fail | -4.83e-04 | -1.34e-03 | 570 | 2 | 4 | N |
+| random_forest | core_added | 2 | balanced | d7|n500 | 0.42 | -1.05 | Y | 1 | fail | -6.58e-04 | -1.24e-03 | 1126 | 1 | 5 | N |
+| random_forest | core_added | 2 | none | d3|n200 | 0.48 | +0.83 | Y | 1 | fail | -7.19e-04 | -1.35e-03 | 742 | 0 | 1 | N |
+| random_forest | core_added | 2 | none | d3|n500 | 0.64 | +0.80 | Y | 1 | fail | -9.38e-04 | -1.76e-03 | 509 | 0 | 1 | N |
+| random_forest | core_added | 2 | none | d5|n200 | 0.44 | +1.28 | Y | 1 | fail | -5.58e-04 | -1.11e-03 | 1160 | 0 | 3 | N |
+| random_forest | core_added | 2 | none | d5|n500 | 0.42 | +1.31 | Y | 1 | fail | -7.50e-04 | -1.12e-03 | 2373 | 1 | 5 | N |
+| random_forest | core_added | 2 | none | d7|n200 | 0.44 | +1.53 | Y | 1 | fail | -7.83e-04 | -1.34e-03 | 1252 | 2 | 5 | N |
+| random_forest | core_added | 2 | none | d7|n500 | 0.44 | +1.50 | Y | 1 | fail | -5.56e-04 | -1.09e-03 | 1296 | 1 | 4 | N |
+| random_forest | core_added | 4 | balanced | d3|n200 | 0.44 | -0.31 | N | 1 | fail | -3.46e-04 | -1.04e-03 | 896 | 0 | 5 | N |
+| random_forest | core_added | 4 | balanced | d3|n500 | 0.44 | -0.17 | N | 1 | fail | -7.43e-04 | -1.38e-03 | 1278 | 0 | 5 | N |
+| random_forest | core_added | 4 | balanced | d5|n200 | 0.46 | +0.53 | N | 1 | fail | -5.45e-04 | -1.59e-03 | 594 | 0 | 4 | N |
+| random_forest | core_added | 4 | balanced | d5|n500 | 0.46 | +0.65 | N | 1 | fail | -4.86e-04 | -1.89e-03 | 409 | 2 | 3 | N |
+| random_forest | core_added | 4 | balanced | d7|n200 | 0.46 | +1.17 | N | 1 | fail | +3.35e-04 | -1.12e-03 | 327 | 2 | 4 | N |
+| random_forest | core_added | 4 | balanced | d7|n500 | 0.46 | +1.16 | N | 1 | fail | -4.10e-04 | -1.75e-03 | 342 | 1 | 4 | N |
+| random_forest | core_added | 4 | none | d3|n200 | 0.52 | +0.74 | N | 1 | fail | -6.28e-04 | -2.01e-03 | 330 | 0 | 2 | N |
+| random_forest | core_added | 4 | none | d3|n500 | 0.50 | +0.69 | N | 1 | fail | -4.44e-04 | -1.64e-03 | 316 | 0 | 2 | N |
+| random_forest | core_added | 4 | none | d5|n200 | 0.48 | +1.31 | N | 1 | fail | -5.65e-04 | -1.57e-03 | 553 | 1 | 2 | N |
+| random_forest | core_added | 4 | none | d5|n500 | 0.42 | +1.29 | N | 1 | fail | -8.61e-04 | -1.30e-03 | 2377 | 0 | 5 | N |
+| random_forest | core_added | 4 | none | d7|n200 | 0.46 | +1.76 | N | 1 | fail | -1.80e-04 | -1.21e-03 | 675 | 3 | 4 | N |
+| random_forest | core_added | 4 | none | d7|n500 | 0.46 | +1.82 | N | 1 | fail | -1.22e-04 | -1.26e-03 | 576 | 2 | 4 | N |
+| random_forest | core_added | 8 | balanced | d3|n200 | 0.44 | +2.81 | N | 1 | fail | -9.28e-04 | -1.50e-03 | 1751 | 1 | 5 | N |
+| random_forest | core_added | 8 | balanced | d3|n500 | 0.48 | +2.83 | N | 1 | fail | -4.89e-04 | -1.96e-03 | 330 | 2 | 4 | N |
+| random_forest | core_added | 8 | balanced | d5|n200 | 0.46 | +3.30 | N | 1 | fail | -3.38e-04 | -1.19e-03 | 973 | 1 | 5 | N |
+| random_forest | core_added | 8 | balanced | d5|n500 | 0.46 | +3.36 | N | 1 | fail | -4.74e-04 | -1.39e-03 | 923 | 1 | 5 | N |
+| random_forest | core_added | 8 | balanced | d7|n200 | 0.48 | +3.68 | N | 1 | fail | +3.88e-04 | -8.81e-04 | 611 | 3 | 4 | N |
+| random_forest | core_added | 8 | balanced | d7|n500 | 0.46 | +3.75 | N | 1 | fail | -8.36e-05 | -8.86e-04 | 1063 | 2 | 5 | N |
+| random_forest | core_added | 8 | none | d3|n200 | 0.46 | +2.13 | N | 1 | fail | -4.44e-04 | -1.20e-03 | 1154 | 2 | 5 | N |
+| random_forest | core_added | 8 | none | d3|n500 | 0.36 | +2.10 | N | 1 | fail | -9.69e-04 | -1.18e-03 | 8655 | 0 | 5 | N |
+| random_forest | core_added | 8 | none | d5|n200 | 0.44 | +2.92 | N | 1 | fail | -6.22e-04 | -1.04e-03 | 2946 | 1 | 5 | N |
+| random_forest | core_added | 8 | none | d5|n500 | 0.48 | +2.91 | N | 1 | fail | +1.57e-04 | -1.15e-03 | 507 | 3 | 3 | N |
+| random_forest | core_added | 8 | none | d7|n200 | 0.48 | +3.58 | N | 1 | fail | -7.13e-04 | -1.68e-03 | 868 | 1 | 3 | N |
+| random_forest | core_added | 8 | none | d7|n500 | 0.46 | +3.56 | N | 1 | fail | -6.41e-04 | -1.23e-03 | 1966 | 1 | 5 | N |
+| random_forest | core_added | 16 | balanced | d3|n200 | 0.48 | +2.79 | N | 1 | fail | -6.20e-04 | -1.84e-03 | 530 | 2 | 5 | N |
+| random_forest | core_added | 16 | balanced | d3|n500 | 0.50 | +2.82 | N | 1 | fail | -7.45e-05 | -2.28e-03 | 347 | 2 | 5 | N |
+| random_forest | core_added | 16 | balanced | d5|n200 | 0.48 | +3.28 | N | 1 | fail | -1.63e-04 | -1.73e-03 | 494 | 0 | 5 | N |
+| random_forest | core_added | 16 | balanced | d5|n500 | 0.46 | +3.31 | N | 1 | fail | -3.13e-04 | -1.36e-03 | 1060 | 2 | 5 | N |
+| random_forest | core_added | 16 | balanced | d7|n200 | 0.48 | +3.54 | N | 1 | fail | -1.31e-04 | -2.19e-03 | 305 | 1 | 4 | N |
+| random_forest | core_added | 16 | balanced | d7|n500 | 0.46 | +3.60 | N | 1 | fail | -1.84e-04 | -1.06e-03 | 1309 | 2 | 5 | N |
+| random_forest | core_added | 16 | none | d3|n200 | 0.46 | +2.20 | N | 1 | fail | -9.72e-04 | -1.75e-03 | 1522 | 2 | 5 | N |
+| random_forest | core_added | 16 | none | d3|n500 | 0.46 | +2.32 | N | 1 | fail | -7.00e-04 | -1.64e-03 | 1261 | 1 | 5 | N |
+| random_forest | core_added | 16 | none | d5|n200 | 0.48 | +2.69 | N | 1 | fail | -3.23e-04 | -1.54e-03 | 815 | 3 | 5 | N |
+| random_forest | core_added | 16 | none | d5|n500 | 0.50 | +2.76 | N | 1 | fail | -1.81e-05 | -1.64e-03 | 386 | 0 | 1 | N |
+| random_forest | core_added | 16 | none | d7|n200 | 0.48 | +3.68 | N | 1 | fail | -6.50e-04 | -1.81e-03 | 658 | 2 | 5 | N |
+| random_forest | core_added | 16 | none | d7|n500 | 0.46 | +3.66 | N | 1 | fail | -5.39e-04 | -1.32e-03 | 1409 | 1 | 5 | N |
+| xgboost | core | 1 | balanced | d3|n200|lr0.05 | 0.40 | -3.15 | Y | 1 | fail | -1.93e-04 | -1.20e-03 | 452 | 2 | 4 | N |
+| xgboost | core | 1 | balanced | d3|n200|lr0.1 | 0.38 | -3.29 | Y | 1 | fail | -4.12e-04 | -1.13e-03 | 636 | 2 | 4 | N |
+| xgboost | core | 1 | balanced | d3|n500|lr0.05 | 0.38 | -3.31 | Y | 1 | fail | -5.61e-04 | -1.33e-03 | 572 | 2 | 5 | N |
+| xgboost | core | 1 | balanced | d3|n500|lr0.1 | 0.38 | -3.46 | Y | 1 | pass | +6.93e-04 | -4.24e-04 | 309 | 3 | 4 | N |
+| xgboost | core | 1 | balanced | d5|n200|lr0.05 | 0.38 | -3.21 | Y | 1 | fail | -1.51e-05 | -6.51e-04 | 711 | 2 | 4 | N |
+| xgboost | core | 1 | balanced | d5|n200|lr0.1 | 0.36 | -3.26 | Y | 1 | fail | -2.48e-04 | -7.64e-04 | 1009 | 1 | 5 | N |
+| xgboost | core | 1 | balanced | d5|n500|lr0.05 | 0.34 | -3.37 | Y | 1 | fail | -3.48e-04 | -8.33e-04 | 1151 | 0 | 5 | N |
+| xgboost | core | 1 | balanced | d5|n500|lr0.1 | 0.36 | -3.25 | Y | 1 | fail | -1.05e-04 | -1.05e-03 | 363 | 1 | 4 | N |
+| xgboost | core | 1 | balanced | d7|n200|lr0.05 | 0.36 | -3.21 | Y | 1 | fail | -8.79e-05 | -9.09e-04 | 487 | 2 | 5 | N |
+| xgboost | core | 1 | balanced | d7|n200|lr0.1 | 0.36 | -3.05 | Y | 1 | fail | -3.81e-04 | -1.37e-03 | 375 | 2 | 5 | N |
+| xgboost | core | 1 | balanced | d7|n500|lr0.05 | 0.34 | -3.01 | Y | 1 | fail | -4.68e-04 | -1.13e-03 | 631 | 0 | 5 | N |
+| xgboost | core | 1 | balanced | d7|n500|lr0.1 | 0.36 | -2.68 | Y | 1 | fail | -5.89e-04 | -1.58e-03 | 335 | 1 | 3 | N |
+| xgboost | core | 1 | none | d3|n200|lr0.05 | 0.42 | +0.64 | Y | 1 | fail | +2.90e-04 | -9.07e-04 | 357 | 0 | 2 | N |
+| xgboost | core | 1 | none | d3|n200|lr0.1 | 0.38 | +0.62 | Y | 1 | fail | -9.81e-04 | -1.26e-03 | 2555 | 1 | 5 | N |
+| xgboost | core | 1 | none | d3|n500|lr0.05 | 0.40 | +0.60 | Y | 1 | fail | -7.50e-04 | -1.22e-03 | 1302 | 1 | 3 | N |
+| xgboost | core | 1 | none | d3|n500|lr0.1 | 0.40 | +0.55 | Y | 1 | fail | -5.33e-04 | -1.09e-03 | 902 | 1 | 3 | N |
+| xgboost | core | 1 | none | d5|n200|lr0.05 | 0.42 | +0.65 | Y | 1 | fail | -5.80e-04 | -1.48e-03 | 502 | 0 | 2 | N |
+| xgboost | core | 1 | none | d5|n200|lr0.1 | 0.40 | +0.59 | Y | 1 | fail | -1.03e-03 | -1.76e-03 | 675 | 0 | 2 | N |
+| xgboost | core | 1 | none | d5|n500|lr0.05 | 0.34 | +0.57 | Y | 1 | fail | -9.99e-04 | -1.16e-03 | 6207 | 0 | 5 | N |
+| xgboost | core | 1 | none | d5|n500|lr0.1 | 0.40 | +0.40 | Y | 1 | fail | -7.39e-04 | -1.68e-03 | 387 | 0 | 2 | N |
+| xgboost | core | 1 | none | d7|n200|lr0.05 | 0.40 | +0.56 | Y | 1 | fail | -3.51e-04 | -1.03e-03 | 677 | 1 | 3 | N |
+| xgboost | core | 1 | none | d7|n200|lr0.1 | 0.40 | +0.42 | Y | 1 | fail | -5.46e-04 | -1.53e-03 | 438 | 1 | 3 | N |
+| xgboost | core | 1 | none | d7|n500|lr0.05 | 0.34 | +0.40 | Y | 1 | fail | -1.02e-03 | -1.24e-03 | 3710 | 0 | 5 | N |
+| xgboost | core | 1 | none | d7|n500|lr0.1 | 0.36 | +0.19 | Y | 1 | fail | -4.91e-04 | -1.14e-03 | 686 | 2 | 5 | N |
+| xgboost | core | 2 | balanced | d3|n200|lr0.05 | 0.42 | -1.17 | Y | 1 | fail | -4.03e-04 | -1.51e-03 | 457 | 0 | 4 | N |
+| xgboost | core | 2 | balanced | d3|n200|lr0.1 | 0.38 | -1.33 | Y | 1 | fail | -3.59e-04 | -9.10e-04 | 1270 | 1 | 5 | N |
+| xgboost | core | 2 | balanced | d3|n500|lr0.05 | 0.42 | -1.42 | Y | 1 | fail | -2.36e-04 | -1.39e-03 | 436 | 2 | 4 | N |
+| xgboost | core | 2 | balanced | d3|n500|lr0.1 | 0.42 | -1.51 | Y | 1 | fail | +7.31e-05 | -1.43e-03 | 311 | 2 | 4 | N |
+| xgboost | core | 2 | balanced | d5|n200|lr0.05 | 0.40 | -1.34 | Y | 1 | fail | -5.22e-04 | -1.08e-03 | 1193 | 1 | 5 | N |
+| xgboost | core | 2 | balanced | d5|n200|lr0.1 | 0.40 | -1.55 | Y | 1 | fail | -3.49e-04 | -1.43e-03 | 421 | 0 | 4 | N |
+| xgboost | core | 2 | balanced | d5|n500|lr0.05 | 0.40 | -1.62 | Y | 1 | fail | -6.99e-04 | -1.41e-03 | 834 | 2 | 5 | N |
+| xgboost | core | 2 | balanced | d5|n500|lr0.1 | 0.36 | -1.71 | Y | 1 | fail | -2.18e-04 | -1.04e-03 | 667 | 1 | 5 | N |
+| xgboost | core | 2 | balanced | d7|n200|lr0.05 | 0.38 | -1.45 | Y | 1 | fail | -6.05e-04 | -1.25e-03 | 976 | 1 | 5 | N |
+| xgboost | core | 2 | balanced | d7|n200|lr0.1 | 0.36 | -1.52 | Y | 1 | fail | -4.91e-04 | -1.04e-03 | 1083 | 0 | 5 | N |
+| xgboost | core | 2 | balanced | d7|n500|lr0.05 | 0.40 | -1.54 | Y | 1 | fail | -2.45e-04 | -1.50e-03 | 313 | 0 | 4 | N |
+| xgboost | core | 2 | balanced | d7|n500|lr0.1 | 0.34 | -1.77 | Y | 1 | fail | -9.48e-04 | -1.29e-03 | 2067 | 0 | 5 | N |
+| xgboost | core | 2 | none | d3|n200|lr0.05 | 0.46 | +1.57 | Y | 1 | fail | -4.32e-04 | -1.49e-03 | 538 | 1 | 3 | N |
+| xgboost | core | 2 | none | d3|n200|lr0.1 | 0.44 | +1.52 | Y | 1 | fail | -5.84e-04 | -1.62e-03 | 570 | 1 | 4 | N |
+| xgboost | core | 2 | none | d3|n500|lr0.05 | 0.46 | +1.52 | Y | 1 | fail | +2.33e-04 | -1.19e-03 | 300 | 1 | 2 | N |
+| xgboost | core | 2 | none | d3|n500|lr0.1 | 0.42 | +1.43 | Y | 1 | fail | -5.88e-04 | -1.27e-03 | 923 | 1 | 5 | N |
+| xgboost | core | 2 | none | d5|n200|lr0.05 | 0.42 | +1.49 | Y | 1 | fail | -4.68e-04 | -1.22e-03 | 878 | 1 | 5 | N |
+| xgboost | core | 2 | none | d5|n200|lr0.1 | 0.42 | +1.39 | Y | 1 | fail | +2.47e-04 | -9.01e-04 | 447 | 2 | 4 | N |
+| xgboost | core | 2 | none | d5|n500|lr0.05 | 0.44 | +1.33 | Y | 1 | fail | -2.35e-04 | -1.47e-03 | 422 | 0 | 3 | N |
+| xgboost | core | 2 | none | d5|n500|lr0.1 | 0.38 | +1.11 | Y | 1 | fail | -8.16e-04 | -1.33e-03 | 1187 | 1 | 5 | N |
+| xgboost | core | 2 | none | d7|n200|lr0.05 | 0.42 | +1.35 | Y | 1 | fail | -2.46e-04 | -1.17e-03 | 660 | 0 | 3 | N |
+| xgboost | core | 2 | none | d7|n200|lr0.1 | 0.40 | +1.11 | Y | 1 | fail | +1.14e-04 | -1.28e-03 | 337 | 1 | 3 | N |
+| xgboost | core | 2 | none | d7|n500|lr0.05 | 0.40 | +1.15 | Y | 1 | fail | -4.76e-04 | -1.25e-03 | 696 | 2 | 5 | N |
+| xgboost | core | 2 | none | d7|n500|lr0.1 | 0.42 | +0.82 | Y | 1 | fail | -5.34e-04 | -1.88e-03 | 310 | 1 | 2 | N |
+| xgboost | core | 4 | balanced | d3|n200|lr0.05 | 0.46 | +1.14 | Y | 1 | fail | -8.69e-06 | -1.79e-03 | 329 | 2 | 4 | N |
+| xgboost | core | 4 | balanced | d3|n200|lr0.1 | 0.40 | +1.10 | Y | 1 | fail | -4.51e-04 | -9.45e-04 | 1959 | 1 | 5 | N |
+| xgboost | core | 4 | balanced | d3|n500|lr0.05 | 0.44 | +1.05 | Y | 1 | fail | +2.47e-04 | -9.18e-04 | 423 | 1 | 4 | N |
+| xgboost | core | 4 | balanced | d3|n500|lr0.1 | 0.42 | +0.89 | Y | 1 | fail | -4.08e-04 | -1.18e-03 | 757 | 2 | 5 | N |
+| xgboost | core | 4 | balanced | d5|n200|lr0.05 | 0.44 | +1.05 | Y | 1 | fail | -4.00e-04 | -1.39e-03 | 576 | 2 | 5 | N |
+| xgboost | core | 4 | balanced | d5|n200|lr0.1 | 0.40 | +0.84 | Y | 1 | pass | +2.94e-04 | -3.54e-04 | 1104 | 3 | 5 | N |
+| xgboost | core | 4 | balanced | d5|n500|lr0.05 | 0.40 | +0.77 | Y | 1 | fail | -4.45e-04 | -9.69e-04 | 1526 | 2 | 5 | N |
+| xgboost | core | 4 | balanced | d5|n500|lr0.1 | 0.40 | +0.54 | Y | 1 | fail | -5.98e-04 | -1.26e-03 | 1068 | 3 | 5 | N |
+| xgboost | core | 4 | balanced | d7|n200|lr0.05 | 0.42 | +0.72 | Y | 1 | fail | -4.05e-04 | -1.33e-03 | 647 | 3 | 5 | N |
+| xgboost | core | 4 | balanced | d7|n200|lr0.1 | 0.42 | +0.54 | Y | 1 | fail | -3.32e-04 | -1.16e-03 | 634 | 3 | 5 | N |
+| xgboost | core | 4 | balanced | d7|n500|lr0.05 | 0.38 | +0.45 | Y | 1 | fail | -7.28e-04 | -1.09e-03 | 2548 | 1 | 5 | N |
+| xgboost | core | 4 | balanced | d7|n500|lr0.1 | 0.40 | +0.19 | Y | 1 | fail | -6.91e-04 | -1.34e-03 | 827 | 0 | 2 | N |
+| xgboost | core | 4 | none | d3|n200|lr0.05 | 0.44 | +2.03 | Y | 1 | fail | +3.38e-05 | -6.84e-04 | 1159 | 1 | 5 | N |
+| xgboost | core | 4 | none | d3|n200|lr0.1 | 0.46 | +2.05 | Y | 1 | fail | +2.65e-04 | -1.41e-03 | 385 | 3 | 4 | N |
+| xgboost | core | 4 | none | d3|n500|lr0.05 | 0.46 | +2.00 | Y | 1 | fail | +1.75e-04 | -1.43e-03 | 367 | 1 | 3 | N |
+| xgboost | core | 4 | none | d3|n500|lr0.1 | 0.42 | +1.82 | Y | 1 | fail | -4.97e-04 | -1.04e-03 | 1538 | 2 | 5 | N |
+| xgboost | core | 4 | none | d5|n200|lr0.05 | 0.44 | +1.99 | Y | 1 | fail | -5.68e-04 | -1.32e-03 | 833 | 1 | 3 | N |
+| xgboost | core | 4 | none | d5|n200|lr0.1 | 0.46 | +1.75 | Y | 1 | fail | +4.20e-04 | -1.10e-03 | 334 | 3 | 3 | N |
+| xgboost | core | 4 | none | d5|n500|lr0.05 | 0.46 | +1.77 | Y | 1 | fail | -5.84e-04 | -1.98e-03 | 349 | 0 | 2 | N |
+| xgboost | core | 4 | none | d5|n500|lr0.1 | 0.42 | +1.42 | Y | 1 | fail | -5.53e-04 | -1.52e-03 | 620 | 2 | 5 | N |
+| xgboost | core | 4 | none | d7|n200|lr0.05 | 0.36 | +1.77 | Y | 1 | fail | -8.84e-04 | -1.08e-03 | 7500 | 1 | 5 | N |
+| xgboost | core | 4 | none | d7|n200|lr0.1 | 0.42 | +1.51 | Y | 1 | fail | -5.04e-04 | -1.75e-03 | 339 | 0 | 2 | N |
+| xgboost | core | 4 | none | d7|n500|lr0.05 | 0.40 | +1.47 | Y | 1 | fail | -9.71e-04 | -1.48e-03 | 1696 | 2 | 5 | N |
+| xgboost | core | 4 | none | d7|n500|lr0.1 | 0.40 | +1.03 | Y | 1 | fail | -6.67e-04 | -1.19e-03 | 1181 | 0 | 2 | N |
+| xgboost | core | 8 | balanced | d3|n200|lr0.05 | 0.46 | +3.44 | Y | 1 | fail | -1.15e-04 | -1.30e-03 | 548 | 3 | 5 | N |
+| xgboost | core | 8 | balanced | d3|n200|lr0.1 | 0.46 | +3.32 | Y | 1 | fail | +5.84e-05 | -8.93e-04 | 714 | 4 | 5 | N |
+| xgboost | core | 8 | balanced | d3|n500|lr0.05 | 0.46 | +3.31 | Y | 1 | fail | -3.21e-04 | -1.33e-03 | 722 | 2 | 4 | N |
+| xgboost | core | 8 | balanced | d3|n500|lr0.1 | 0.44 | +3.20 | Y | 1 | fail | -5.67e-04 | -1.43e-03 | 989 | 0 | 5 | N |
+| xgboost | core | 8 | balanced | d5|n200|lr0.05 | 0.46 | +3.38 | Y | 1 | fail | -6.30e-04 | -1.90e-03 | 610 | 1 | 4 | N |
+| xgboost | core | 8 | balanced | d5|n200|lr0.1 | 0.46 | +3.30 | N | 1 | fail | +3.38e-06 | -1.05e-03 | 460 | 2 | 5 | N |
+| xgboost | core | 8 | balanced | d5|n500|lr0.05 | 0.44 | +3.19 | N | 1 | fail | -5.08e-05 | -8.18e-04 | 958 | 4 | 5 | N |
+| xgboost | core | 8 | balanced | d5|n500|lr0.1 | 0.44 | +3.02 | Y | 1 | fail | -2.84e-04 | -1.10e-03 | 859 | 0 | 5 | N |
+| xgboost | core | 8 | balanced | d7|n200|lr0.05 | 0.44 | +3.14 | Y | 1 | fail | -1.40e-04 | -9.44e-04 | 1188 | 0 | 5 | N |
+| xgboost | core | 8 | balanced | d7|n200|lr0.1 | 0.40 | +2.82 | Y | 1 | fail | -7.51e-04 | -1.09e-03 | 4120 | 0 | 5 | N |
+| xgboost | core | 8 | balanced | d7|n500|lr0.05 | 0.44 | +2.89 | Y | 1 | fail | -3.92e-04 | -1.43e-03 | 685 | 1 | 4 | N |
+| xgboost | core | 8 | balanced | d7|n500|lr0.1 | 0.42 | +2.35 | Y | 1 | fail | -8.16e-04 | -1.32e-03 | 1936 | 0 | 5 | N |
+| xgboost | core | 8 | none | d3|n200|lr0.05 | 0.48 | +3.32 | N | 1 | fail | -7.49e-05 | -1.30e-03 | 573 | 0 | 2 | N |
+| xgboost | core | 8 | none | d3|n200|lr0.1 | 0.48 | +3.33 | N | 1 | fail | +1.67e-04 | -1.46e-03 | 373 | 1 | 2 | N |
+| xgboost | core | 8 | none | d3|n500|lr0.05 | 0.48 | +3.32 | N | 1 | fail | +3.87e-04 | -9.83e-04 | 530 | 3 | 3 | N |
+| xgboost | core | 8 | none | d3|n500|lr0.1 | 0.46 | +3.27 | N | 1 | fail | -3.85e-04 | -1.30e-03 | 685 | 0 | 2 | N |
+| xgboost | core | 8 | none | d5|n200|lr0.05 | 0.46 | +3.29 | N | 1 | fail | -8.50e-04 | -1.74e-03 | 823 | 3 | 4 | N |
+| xgboost | core | 8 | none | d5|n200|lr0.1 | 0.46 | +3.05 | N | 1 | fail | -5.94e-05 | -1.16e-03 | 561 | 0 | 4 | N |
+| xgboost | core | 8 | none | d5|n500|lr0.05 | 0.46 | +3.00 | N | 1 | fail | -1.06e-03 | -2.66e-03 | 365 | 0 | 2 | N |
+| xgboost | core | 8 | none | d5|n500|lr0.1 | 0.46 | +2.72 | Y | 1 | fail | +4.33e-05 | -1.64e-03 | 323 | 0 | 2 | N |
+| xgboost | core | 8 | none | d7|n200|lr0.05 | 0.46 | +2.92 | N | 1 | fail | -6.29e-04 | -1.62e-03 | 744 | 1 | 2 | N |
+| xgboost | core | 8 | none | d7|n200|lr0.1 | 0.44 | +2.76 | Y | 1 | fail | -6.24e-04 | -1.32e-03 | 1270 | 2 | 5 | N |
+| xgboost | core | 8 | none | d7|n500|lr0.05 | 0.46 | +2.57 | Y | 1 | fail | -9.47e-04 | -2.50e-03 | 335 | 0 | 2 | N |
+| xgboost | core | 8 | none | d7|n500|lr0.1 | 0.42 | +2.13 | Y | 1 | fail | -9.13e-04 | -1.36e-03 | 2224 | 1 | 5 | N |
+| xgboost | core | 16 | balanced | d3|n200|lr0.05 | 0.48 | +3.05 | N | 1 | fail | +2.98e-06 | -1.66e-03 | 369 | 3 | 4 | N |
+| xgboost | core | 16 | balanced | d3|n200|lr0.1 | 0.46 | +3.00 | N | 1 | fail | +2.30e-04 | -5.83e-04 | 1130 | 2 | 5 | N |
+| xgboost | core | 16 | balanced | d3|n500|lr0.05 | 0.46 | +2.98 | N | 1 | fail | -1.19e-04 | -1.05e-03 | 1069 | 2 | 5 | N |
+| xgboost | core | 16 | balanced | d3|n500|lr0.1 | 0.46 | +2.85 | N | 1 | fail | -1.57e-04 | -1.16e-03 | 1027 | 1 | 5 | N |
+| xgboost | core | 16 | balanced | d5|n200|lr0.05 | 0.46 | +2.89 | N | 1 | fail | -3.50e-04 | -1.31e-03 | 1058 | 4 | 5 | N |
+| xgboost | core | 16 | balanced | d5|n200|lr0.1 | 0.46 | +2.76 | N | 1 | fail | +5.11e-05 | -7.89e-04 | 911 | 3 | 5 | N |
+| xgboost | core | 16 | balanced | d5|n500|lr0.05 | 0.42 | +2.71 | N | 1 | fail | -5.98e-04 | -1.14e-03 | 2566 | 1 | 5 | N |
+| xgboost | core | 16 | balanced | d5|n500|lr0.1 | 0.44 | +2.35 | N | 1 | fail | -4.80e-04 | -1.18e-03 | 1603 | 1 | 5 | N |
+| xgboost | core | 16 | balanced | d7|n200|lr0.05 | 0.40 | +2.66 | N | 1 | fail | -8.69e-04 | -1.30e-03 | 4259 | 0 | 5 | N |
+| xgboost | core | 16 | balanced | d7|n200|lr0.1 | 0.46 | +2.38 | N | 1 | fail | -6.36e-04 | -1.83e-03 | 624 | 0 | 3 | N |
+| xgboost | core | 16 | balanced | d7|n500|lr0.05 | 0.44 | +2.30 | N | 1 | fail | -4.25e-04 | -1.21e-03 | 1517 | 1 | 5 | N |
+| xgboost | core | 16 | balanced | d7|n500|lr0.1 | 0.46 | +1.71 | N | 1 | fail | -7.39e-04 | -2.30e-03 | 417 | 0 | 2 | N |
+| xgboost | core | 16 | none | d3|n200|lr0.05 | 0.48 | +3.06 | N | 1 | fail | +5.42e-04 | -8.58e-04 | 505 | 2 | 3 | N |
+| xgboost | core | 16 | none | d3|n200|lr0.1 | 0.48 | +3.06 | N | 1 | fail | -2.48e-04 | -1.65e-03 | 489 | 2 | 4 | N |
+| xgboost | core | 16 | none | d3|n500|lr0.05 | 0.44 | +3.08 | N | 1 | fail | -7.10e-04 | -1.40e-03 | 1893 | 1 | 5 | N |
+| xgboost | core | 16 | none | d3|n500|lr0.1 | 0.44 | +2.86 | N | 1 | fail | -6.98e-04 | -1.31e-03 | 2068 | 3 | 5 | N |
+| xgboost | core | 16 | none | d5|n200|lr0.05 | 0.44 | +2.94 | N | 1 | fail | -6.12e-04 | -1.26e-03 | 1890 | 2 | 5 | N |
+| xgboost | core | 16 | none | d5|n200|lr0.1 | 0.44 | +2.78 | N | 1 | fail | -7.67e-04 | -1.39e-03 | 2079 | 1 | 5 | N |
+| xgboost | core | 16 | none | d5|n500|lr0.05 | 0.46 | +2.83 | N | 1 | fail | -5.23e-04 | -1.52e-03 | 1030 | 0 | 2 | N |
+| xgboost | core | 16 | none | d5|n500|lr0.1 | 0.44 | +2.47 | N | 1 | fail | -4.65e-04 | -1.26e-03 | 1386 | 2 | 5 | N |
+| xgboost | core | 16 | none | d7|n200|lr0.05 | 0.42 | +2.72 | N | 1 | fail | -8.38e-04 | -1.36e-03 | 2794 | 1 | 5 | N |
+| xgboost | core | 16 | none | d7|n200|lr0.1 | 0.44 | +2.48 | N | 1 | fail | -6.58e-04 | -1.28e-03 | 1725 | 2 | 5 | N |
+| xgboost | core | 16 | none | d7|n500|lr0.05 | 0.46 | +2.33 | N | 1 | fail | -4.52e-04 | -1.55e-03 | 857 | 0 | 2 | N |
+| xgboost | core | 16 | none | d7|n500|lr0.1 | 0.44 | +1.84 | N | 1 | fail | -8.18e-04 | -1.52e-03 | 1478 | 0 | 5 | N |
+| xgboost | core_added | 1 | balanced | d3|n200|lr0.05 | 0.38 | -2.86 | Y | 1 | fail | -4.84e-04 | -1.07e-03 | 894 | 0 | 4 | N |
+| xgboost | core_added | 1 | balanced | d3|n200|lr0.1 | 0.38 | -3.00 | Y | 1 | fail | -2.21e-04 | -8.27e-04 | 755 | 3 | 5 | N |
+| xgboost | core_added | 1 | balanced | d3|n500|lr0.05 | 0.42 | -3.02 | Y | 1 | fail | +3.58e-05 | -9.40e-04 | 356 | 2 | 3 | N |
+| xgboost | core_added | 1 | balanced | d3|n500|lr0.1 | 0.38 | -3.30 | Y | 1 | fail | +1.74e-05 | -5.90e-04 | 729 | 3 | 5 | N |
+| xgboost | core_added | 1 | balanced | d5|n200|lr0.05 | 0.40 | -2.87 | Y | 1 | fail | -4.64e-04 | -1.24e-03 | 452 | 2 | 4 | N |
+| xgboost | core_added | 1 | balanced | d5|n200|lr0.1 | 0.36 | -3.12 | Y | 1 | fail | -4.75e-04 | -9.27e-04 | 1157 | 2 | 5 | N |
+| xgboost | core_added | 1 | balanced | d5|n500|lr0.05 | 0.40 | -3.11 | Y | 1 | fail | -3.76e-04 | -1.13e-03 | 489 | 2 | 5 | N |
+| xgboost | core_added | 1 | balanced | d5|n500|lr0.1 | 0.38 | -2.95 | Y | 1 | fail | -4.10e-04 | -1.26e-03 | 401 | 1 | 5 | N |
+| xgboost | core_added | 1 | balanced | d7|n200|lr0.05 | 0.40 | -2.99 | Y | 1 | fail | -5.94e-04 | -1.63e-03 | 350 | 2 | 4 | N |
+| xgboost | core_added | 1 | balanced | d7|n200|lr0.1 | 0.36 | -2.86 | Y | 1 | fail | -7.96e-04 | -1.32e-03 | 912 | 0 | 5 | N |
+| xgboost | core_added | 1 | balanced | d7|n500|lr0.05 | 0.38 | -2.55 | Y | 1 | fail | -5.20e-04 | -1.17e-03 | 702 | 0 | 5 | N |
+| xgboost | core_added | 1 | balanced | d7|n500|lr0.1 | 0.36 | -2.20 | Y | 1 | fail | -6.26e-04 | -1.14e-03 | 850 | 1 | 5 | N |
+| xgboost | core_added | 1 | none | d3|n200|lr0.05 | 0.44 | +0.75 | Y | 1 | fail | -4.59e-04 | -1.40e-03 | 569 | 0 | 3 | N |
+| xgboost | core_added | 1 | none | d3|n200|lr0.1 | 0.44 | +0.73 | Y | 1 | fail | -9.63e-05 | -9.93e-04 | 540 | 2 | 3 | N |
+| xgboost | core_added | 1 | none | d3|n500|lr0.05 | 0.46 | +0.77 | Y | 1 | fail | +1.69e-04 | -9.52e-04 | 343 | 1 | 2 | N |
+| xgboost | core_added | 1 | none | d3|n500|lr0.1 | 0.44 | +0.72 | Y | 1 | fail | +7.92e-07 | -1.04e-03 | 422 | 0 | 2 | N |
+| xgboost | core_added | 1 | none | d5|n200|lr0.05 | 0.42 | +0.68 | Y | 1 | fail | -9.15e-05 | -9.03e-04 | 616 | 2 | 3 | N |
+| xgboost | core_added | 1 | none | d5|n200|lr0.1 | 0.42 | +0.68 | Y | 1 | fail | -6.68e-04 | -1.27e-03 | 817 | 0 | 2 | N |
+| xgboost | core_added | 1 | none | d5|n500|lr0.05 | 0.42 | +0.64 | Y | 1 | fail | -1.72e-04 | -9.91e-04 | 521 | 1 | 3 | N |
+| xgboost | core_added | 1 | none | d5|n500|lr0.1 | 0.40 | +0.45 | Y | 1 | fail | -4.27e-04 | -1.24e-03 | 430 | 0 | 2 | N |
+| xgboost | core_added | 1 | none | d7|n200|lr0.05 | 0.42 | +0.66 | Y | 1 | fail | -3.28e-04 | -1.08e-03 | 606 | 1 | 3 | N |
+| xgboost | core_added | 1 | none | d7|n200|lr0.1 | 0.42 | +0.54 | Y | 1 | fail | -6.64e-04 | -1.57e-03 | 419 | 1 | 3 | N |
+| xgboost | core_added | 1 | none | d7|n500|lr0.05 | 0.42 | +0.46 | Y | 1 | fail | -5.49e-04 | -1.26e-03 | 579 | 1 | 3 | N |
+| xgboost | core_added | 1 | none | d7|n500|lr0.1 | 0.40 | +0.35 | Y | 1 | fail | -5.08e-04 | -1.11e-03 | 784 | 1 | 3 | N |
+| xgboost | core_added | 2 | balanced | d3|n200|lr0.05 | 0.42 | -0.75 | Y | 1 | fail | -2.43e-04 | -1.21e-03 | 512 | 1 | 4 | N |
+| xgboost | core_added | 2 | balanced | d3|n200|lr0.1 | 0.42 | -0.75 | Y | 1 | fail | -2.58e-04 | -1.13e-03 | 562 | 2 | 4 | N |
+| xgboost | core_added | 2 | balanced | d3|n500|lr0.05 | 0.44 | -0.78 | Y | 1 | fail | -1.37e-04 | -1.11e-03 | 529 | 2 | 4 | N |
+| xgboost | core_added | 2 | balanced | d3|n500|lr0.1 | 0.40 | -0.96 | Y | 1 | fail | -4.25e-04 | -1.14e-03 | 745 | 1 | 4 | N |
+| xgboost | core_added | 2 | balanced | d5|n200|lr0.05 | 0.42 | -0.88 | Y | 1 | fail | -1.06e-04 | -1.05e-03 | 522 | 0 | 4 | N |
+| xgboost | core_added | 2 | balanced | d5|n200|lr0.1 | 0.40 | -1.10 | Y | 1 | fail | -2.23e-04 | -8.59e-04 | 705 | 2 | 5 | N |
+| xgboost | core_added | 2 | balanced | d5|n500|lr0.05 | 0.42 | -1.07 | Y | 1 | pass | +3.73e-04 | -4.65e-04 | 508 | 4 | 5 | N |
+| xgboost | core_added | 2 | balanced | d5|n500|lr0.1 | 0.42 | -1.13 | Y | 1 | fail | +1.73e-04 | -9.85e-04 | 300 | 3 | 4 | N |
+| xgboost | core_added | 2 | balanced | d7|n200|lr0.05 | 0.44 | -0.95 | Y | 1 | fail | -1.90e-04 | -1.01e-03 | 485 | 1 | 4 | N |
+| xgboost | core_added | 2 | balanced | d7|n200|lr0.1 | 0.42 | -0.89 | Y | 1 | fail | -3.58e-04 | -1.33e-03 | 413 | 2 | 4 | N |
+| xgboost | core_added | 2 | balanced | d7|n500|lr0.05 | 0.42 | -0.87 | Y | 1 | fail | -2.55e-04 | -1.11e-03 | 462 | 1 | 4 | N |
+| xgboost | core_added | 2 | balanced | d7|n500|lr0.1 | 0.42 | -0.96 | Y | 1 | fail | -5.34e-04 | -1.43e-03 | 464 | 1 | 5 | N |
+| xgboost | core_added | 2 | none | d3|n200|lr0.05 | 0.44 | +1.75 | Y | 1 | fail | -1.86e-04 | -1.09e-03 | 724 | 1 | 4 | N |
+| xgboost | core_added | 2 | none | d3|n200|lr0.1 | 0.46 | +1.76 | Y | 1 | fail | +1.51e-05 | -1.03e-03 | 432 | 3 | 4 | N |
+| xgboost | core_added | 2 | none | d3|n500|lr0.05 | 0.46 | +1.77 | Y | 1 | fail | +3.46e-05 | -1.17e-03 | 322 | 1 | 2 | N |
+| xgboost | core_added | 2 | none | d3|n500|lr0.1 | 0.44 | +1.68 | Y | 1 | fail | -1.07e-04 | -1.11e-03 | 571 | 1 | 4 | N |
+| xgboost | core_added | 2 | none | d5|n200|lr0.05 | 0.44 | +1.77 | Y | 1 | fail | -3.52e-04 | -1.25e-03 | 681 | 1 | 4 | N |
+| xgboost | core_added | 2 | none | d5|n200|lr0.1 | 0.46 | +1.64 | Y | 1 | fail | +3.22e-04 | -1.03e-03 | 344 | 1 | 2 | N |
+| xgboost | core_added | 2 | none | d5|n500|lr0.05 | 0.46 | +1.63 | Y | 1 | fail | -2.15e-04 | -1.46e-03 | 334 | 0 | 2 | N |
+| xgboost | core_added | 2 | none | d5|n500|lr0.1 | 0.42 | +1.39 | Y | 1 | fail | -3.77e-04 | -1.12e-03 | 645 | 1 | 5 | N |
+| xgboost | core_added | 2 | none | d7|n200|lr0.05 | 0.42 | +1.66 | Y | 1 | fail | -7.81e-07 | -6.33e-04 | 1108 | 3 | 5 | N |
+| xgboost | core_added | 2 | none | d7|n200|lr0.1 | 0.46 | +1.39 | Y | 1 | fail | +2.91e-04 | -1.06e-03 | 308 | 1 | 2 | N |
+| xgboost | core_added | 2 | none | d7|n500|lr0.05 | 0.40 | +1.41 | Y | 1 | fail | -6.27e-04 | -1.15e-03 | 1346 | 1 | 5 | N |
+| xgboost | core_added | 2 | none | d7|n500|lr0.1 | 0.44 | +1.12 | Y | 1 | fail | +9.26e-05 | -8.91e-04 | 358 | 1 | 2 | N |
+| xgboost | core_added | 4 | balanced | d3|n200|lr0.05 | 0.44 | +1.66 | Y | 1 | fail | -1.62e-04 | -1.01e-03 | 724 | 1 | 5 | N |
+| xgboost | core_added | 4 | balanced | d3|n200|lr0.1 | 0.44 | +1.80 | Y | 1 | fail | -1.03e-04 | -7.64e-04 | 1089 | 2 | 5 | N |
+| xgboost | core_added | 4 | balanced | d3|n500|lr0.05 | 0.46 | +1.79 | Y | 1 | pass | +7.78e-04 | -5.32e-04 | 331 | 4 | 4 | N |
+| xgboost | core_added | 4 | balanced | d3|n500|lr0.1 | 0.42 | +1.62 | Y | 1 | fail | -1.87e-04 | -8.57e-04 | 1109 | 3 | 5 | N |
+| xgboost | core_added | 4 | balanced | d5|n200|lr0.05 | 0.46 | +1.75 | Y | 1 | pass | +8.11e-04 | -3.99e-04 | 432 | 3 | 4 | N |
+| xgboost | core_added | 4 | balanced | d5|n200|lr0.1 | 0.42 | +1.58 | Y | 1 | pass | +1.84e-04 | -5.31e-04 | 927 | 3 | 5 | N |
+| xgboost | core_added | 4 | balanced | d5|n500|lr0.05 | 0.44 | +1.53 | Y | 1 | fail | +1.92e-04 | -7.82e-04 | 514 | 4 | 5 | N |
+| xgboost | core_added | 4 | balanced | d5|n500|lr0.1 | 0.44 | +1.33 | Y | 1 | fail | +6.23e-04 | -6.53e-04 | 324 | 3 | 3 | N |
+| xgboost | core_added | 4 | balanced | d7|n200|lr0.05 | 0.42 | +1.59 | Y | 1 | pass | +7.02e-05 | -5.35e-04 | 983 | 2 | 5 | N |
+| xgboost | core_added | 4 | balanced | d7|n200|lr0.1 | 0.44 | +1.33 | Y | 1 | fail | +1.95e-04 | -8.82e-04 | 411 | 2 | 3 | N |
+| xgboost | core_added | 4 | balanced | d7|n500|lr0.05 | 0.44 | +1.29 | Y | 1 | fail | -5.65e-04 | -1.57e-03 | 481 | 2 | 4 | N |
+| xgboost | core_added | 4 | balanced | d7|n500|lr0.1 | 0.42 | +0.99 | Y | 1 | fail | -2.44e-04 | -9.60e-04 | 841 | 1 | 4 | N |
+| xgboost | core_added | 4 | none | d3|n200|lr0.05 | 0.46 | +2.45 | Y | 1 | fail | +1.08e-04 | -7.36e-04 | 786 | 4 | 5 | N |
+| xgboost | core_added | 4 | none | d3|n200|lr0.1 | 0.46 | +2.57 | Y | 1 | pass | +1.11e-03 | -3.06e-04 | 310 | 2 | 4 | N |
+| xgboost | core_added | 4 | none | d3|n500|lr0.05 | 0.46 | +2.56 | Y | 1 | fail | +4.26e-04 | -7.11e-04 | 522 | 3 | 4 | N |
+| xgboost | core_added | 4 | none | d3|n500|lr0.1 | 0.44 | +2.41 | Y | 1 | fail | -3.44e-04 | -1.10e-03 | 807 | 1 | 4 | N |
+| xgboost | core_added | 4 | none | d5|n200|lr0.05 | 0.44 | +2.57 | Y | 1 | pass | +3.85e-04 | -3.16e-04 | 990 | 4 | 5 | N |
+| xgboost | core_added | 4 | none | d5|n200|lr0.1 | 0.46 | +2.45 | Y | 1 | pass | +9.55e-04 | -4.94e-04 | 304 | 1 | 2 | N |
+| xgboost | core_added | 4 | none | d5|n500|lr0.05 | 0.44 | +2.41 | Y | 1 | fail | -3.20e-05 | -6.86e-04 | 936 | 3 | 5 | N |
+| xgboost | core_added | 4 | none | d5|n500|lr0.1 | 0.44 | +2.13 | Y | 1 | fail | +1.68e-04 | -7.04e-04 | 611 | 1 | 3 | N |
+| xgboost | core_added | 4 | none | d7|n200|lr0.05 | 0.46 | +2.47 | Y | 1 | fail | +1.33e-04 | -7.23e-04 | 599 | 1 | 3 | N |
+| xgboost | core_added | 4 | none | d7|n200|lr0.1 | 0.44 | +2.15 | Y | 1 | fail | -1.24e-04 | -8.02e-04 | 987 | 2 | 4 | N |
+| xgboost | core_added | 4 | none | d7|n500|lr0.05 | 0.46 | +2.02 | Y | 1 | fail | +4.63e-04 | -9.62e-04 | 331 | 1 | 2 | N |
+| xgboost | core_added | 4 | none | d7|n500|lr0.1 | 0.42 | +1.70 | Y | 1 | fail | -3.52e-04 | -9.13e-04 | 1378 | 1 | 5 | N |
+| xgboost | core_added | 8 | balanced | d3|n200|lr0.05 | 0.48 | +4.08 | Y | 1 | pass | +1.40e-03 | -3.13e-04 | 309 | 3 | 4 | N |
+| xgboost | core_added | 8 | balanced | d3|n200|lr0.1 | 0.46 | +4.00 | Y | 1 | fail | -2.11e-04 | -1.17e-03 | 703 | 2 | 5 | N |
+| xgboost | core_added | 8 | balanced | d3|n500|lr0.05 | 0.44 | +4.08 | Y | 1 | fail | -4.61e-04 | -1.04e-03 | 1632 | 3 | 5 | N |
+| xgboost | core_added | 8 | balanced | d3|n500|lr0.1 | 0.46 | +3.95 | Y | 1 | fail | -1.86e-04 | -1.09e-03 | 724 | 3 | 4 | N |
+| xgboost | core_added | 8 | balanced | d5|n200|lr0.05 | 0.44 | +4.15 | Y | 1 | fail | -1.09e-04 | -6.86e-04 | 1788 | 1 | 5 | N |
+| xgboost | core_added | 8 | balanced | d5|n200|lr0.1 | 0.46 | +3.87 | Y | 1 | pass | +7.23e-04 | -3.02e-04 | 552 | 2 | 4 | N |
+| xgboost | core_added | 8 | balanced | d5|n500|lr0.05 | 0.44 | +3.88 | Y | 1 | fail | -4.73e-04 | -1.17e-03 | 1397 | 2 | 5 | N |
+| xgboost | core_added | 8 | balanced | d5|n500|lr0.1 | 0.46 | +3.42 | Y | 1 | pass | +6.89e-04 | -3.97e-04 | 550 | 1 | 5 | N |
+| xgboost | core_added | 8 | balanced | d7|n200|lr0.05 | 0.44 | +3.74 | Y | 1 | fail | -4.37e-04 | -1.00e-03 | 1862 | 1 | 5 | N |
+| xgboost | core_added | 8 | balanced | d7|n200|lr0.1 | 0.46 | +3.39 | Y | 1 | fail | -3.31e-04 | -1.92e-03 | 302 | 1 | 2 | N |
+| xgboost | core_added | 8 | balanced | d7|n500|lr0.05 | 0.46 | +3.42 | Y | 1 | fail | -1.77e-04 | -1.26e-03 | 681 | 3 | 5 | N |
+| xgboost | core_added | 8 | balanced | d7|n500|lr0.1 | 0.42 | +2.82 | Y | 1 | fail | -8.48e-04 | -1.33e-03 | 2164 | 2 | 5 | N |
+| xgboost | core_added | 8 | none | d3|n200|lr0.05 | 0.48 | +4.18 | N | 1 | fail | -2.39e-04 | -1.07e-03 | 985 | 1 | 4 | N |
+| xgboost | core_added | 8 | none | d3|n200|lr0.1 | 0.48 | +4.12 | Y | 1 | pass | +9.99e-04 | -3.26e-04 | 450 | 2 | 3 | N |
+| xgboost | core_added | 8 | none | d3|n500|lr0.05 | 0.46 | +4.04 | Y | 1 | fail | -4.07e-04 | -1.16e-03 | 1199 | 1 | 5 | N |
+| xgboost | core_added | 8 | none | d3|n500|lr0.1 | 0.44 | +3.84 | Y | 1 | fail | -6.24e-04 | -1.13e-03 | 1974 | 3 | 5 | N |
+| xgboost | core_added | 8 | none | d5|n200|lr0.05 | 0.48 | +4.07 | Y | 1 | fail | +3.77e-04 | -7.75e-04 | 549 | 2 | 4 | N |
+| xgboost | core_added | 8 | none | d5|n200|lr0.1 | 0.42 | +3.88 | Y | 1 | fail | -7.38e-04 | -1.16e-03 | 3118 | 1 | 5 | N |
+| xgboost | core_added | 8 | none | d5|n500|lr0.05 | 0.46 | +3.74 | Y | 1 | fail | -5.01e-04 | -1.28e-03 | 998 | 1 | 3 | N |
+| xgboost | core_added | 8 | none | d5|n500|lr0.1 | 0.44 | +3.35 | Y | 1 | fail | -4.70e-04 | -1.08e-03 | 1538 | 1 | 4 | N |
+| xgboost | core_added | 8 | none | d7|n200|lr0.05 | 0.44 | +3.72 | Y | 1 | fail | -6.87e-04 | -1.27e-03 | 1911 | 2 | 5 | N |
+| xgboost | core_added | 8 | none | d7|n200|lr0.1 | 0.46 | +3.29 | Y | 1 | fail | -7.37e-04 | -1.92e-03 | 504 | 0 | 2 | N |
+| xgboost | core_added | 8 | none | d7|n500|lr0.05 | 0.46 | +3.31 | Y | 1 | fail | +2.28e-05 | -1.01e-03 | 579 | 1 | 2 | N |
+| xgboost | core_added | 8 | none | d7|n500|lr0.1 | 0.46 | +2.68 | Y | 1 | fail | -6.18e-04 | -1.83e-03 | 497 | 0 | 2 | N |
+| xgboost | core_added | 16 | balanced | d3|n200|lr0.05 | 0.44 | +3.94 | Y | 1 | pass | +2.28e-04 | -4.36e-04 | 1853 | 4 | 5 | N |
+| xgboost | core_added | 16 | balanced | d3|n200|lr0.1 | 0.48 | +3.73 | Y | 1 | pass | +1.36e-03 | -2.69e-04 | 367 | 4 | 4 | N |
+| xgboost | core_added | 16 | balanced | d3|n500|lr0.05 | 0.48 | +3.76 | Y | 1 | fail | -8.62e-05 | -2.28e-03 | 301 | 3 | 4 | N |
+| xgboost | core_added | 16 | balanced | d3|n500|lr0.1 | 0.48 | +3.46 | N | 1 | fail | +6.69e-04 | -1.28e-03 | 371 | 3 | 4 | N |
+| xgboost | core_added | 16 | balanced | d5|n200|lr0.05 | 0.46 | +3.74 | Y | 1 | fail | -3.18e-04 | -1.52e-03 | 690 | 3 | 5 | N |
+| xgboost | core_added | 16 | balanced | d5|n200|lr0.1 | 0.46 | +3.39 | Y | 1 | fail | +4.40e-04 | -6.45e-04 | 893 | 2 | 5 | N |
+| xgboost | core_added | 16 | balanced | d5|n500|lr0.05 | 0.46 | +3.27 | N | 1 | fail | -2.35e-04 | -1.38e-03 | 868 | 3 | 5 | N |
+| xgboost | core_added | 16 | balanced | d5|n500|lr0.1 | 0.46 | +3.01 | N | 1 | fail | -4.35e-04 | -1.77e-03 | 565 | 1 | 2 | N |
+| xgboost | core_added | 16 | balanced | d7|n200|lr0.05 | 0.44 | +3.37 | Y | 1 | fail | -6.66e-04 | -1.39e-03 | 1510 | 1 | 5 | N |
+| xgboost | core_added | 16 | balanced | d7|n200|lr0.1 | 0.44 | +3.00 | N | 1 | fail | -2.74e-04 | -9.61e-04 | 1861 | 1 | 5 | N |
+| xgboost | core_added | 16 | balanced | d7|n500|lr0.05 | 0.44 | +2.96 | Y | 1 | fail | -3.10e-04 | -1.00e-03 | 1580 | 2 | 5 | N |
+| xgboost | core_added | 16 | balanced | d7|n500|lr0.1 | 0.42 | +2.38 | N | 1 | fail | -8.18e-04 | -1.35e-03 | 2476 | 2 | 5 | N |
+| xgboost | core_added | 16 | none | d3|n200|lr0.05 | 0.48 | +4.03 | N | 1 | fail | +1.79e-04 | -1.75e-03 | 415 | 1 | 2 | N |
+| xgboost | core_added | 16 | none | d3|n200|lr0.1 | 0.46 | +3.94 | N | 1 | fail | +2.08e-04 | -5.85e-04 | 1271 | 3 | 5 | N |
+| xgboost | core_added | 16 | none | d3|n500|lr0.05 | 0.46 | +3.87 | N | 1 | fail | -2.48e-04 | -1.20e-03 | 1266 | 3 | 5 | N |
+| xgboost | core_added | 16 | none | d3|n500|lr0.1 | 0.48 | +3.71 | N | 1 | pass | +1.40e-03 | -2.03e-04 | 374 | 1 | 2 | N |
+| xgboost | core_added | 16 | none | d5|n200|lr0.05 | 0.42 | +3.65 | Y | 1 | fail | -5.95e-04 | -1.09e-03 | 3046 | 2 | 5 | N |
+| xgboost | core_added | 16 | none | d5|n200|lr0.1 | 0.44 | +3.43 | N | 1 | fail | -7.47e-04 | -1.44e-03 | 1796 | 1 | 5 | N |
+| xgboost | core_added | 16 | none | d5|n500|lr0.05 | 0.42 | +3.41 | N | 1 | fail | -9.81e-04 | -1.49e-03 | 3020 | 1 | 5 | N |
+| xgboost | core_added | 16 | none | d5|n500|lr0.1 | 0.44 | +3.12 | N | 1 | fail | -1.57e-04 | -9.23e-04 | 1412 | 1 | 5 | N |
+| xgboost | core_added | 16 | none | d7|n200|lr0.05 | 0.48 | +3.28 | N | 1 | fail | -2.34e-04 | -1.37e-03 | 464 | 1 | 2 | N |
+| xgboost | core_added | 16 | none | d7|n200|lr0.1 | 0.44 | +3.08 | N | 1 | fail | -5.56e-04 | -1.23e-03 | 1717 | 1 | 5 | N |
+| xgboost | core_added | 16 | none | d7|n500|lr0.05 | 0.36 | +2.94 | N | 1 | fail | -9.35e-04 | -1.21e-03 | 7404 | 0 | 5 | N |
+| xgboost | core_added | 16 | none | d7|n500|lr0.1 | 0.46 | +2.57 | N | 1 | fail | -3.87e-04 | -1.54e-03 | 805 | 0 | 2 | N |
 
 ## Per-(feature_set, h) validation fold counts
 
